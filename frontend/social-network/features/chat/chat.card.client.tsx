@@ -29,7 +29,11 @@ export const ChatCard: React.FC<ChatContactProps> = ({
         </div>
         {user.nickname && <div className={styles.nickname}>@{user.nickname}</div>}
       </div>
-
+      {user.unreadCount > 0 && (
+        <div className={styles.unreadCount}>
+          {user.unreadCount}
+        </div>
+      )}
       <div
         className={styles.statusDot}
         title={user.online ? "Online" : "Offline"}

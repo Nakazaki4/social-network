@@ -9,6 +9,7 @@ import { useDebounceCbf } from "@/libs/debounce";
 import TypingIndicator from "./typing.indicator";
 import AvatarHolder from "@/components/ui/avatar_holder/avatarholder.client";
 import { CloseChatIcon, EmojiIcon, SendIcon } from "@/components/ui/icons";
+import { useChatProviderState } from "@/providers/chatProvider";
 
 interface ChatConversationProps {
     chatId: number;
@@ -54,7 +55,7 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
     }, []);
 
     useEffect(() => {
-        const onUnMount = chatService.addListener((data) => {
+        const onMount = chatService.addListener((data) => {
             if (!data.payload) return
             switch (data.type) {
                 case 'chat_message':
@@ -94,46 +95,10 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
             }
         })
 
-        return onUnMount;
+        return onMount;
     }, [userData])
 
-    async function loadOlderMessages() {
-        if (loadingOld || !hasMore) return;
-        const div = scrollRef.current;
-        if (!div) return;
-        setLoadingOld(true);
-        const prevScrollHeight = div.scrollHeight;
 
-        const resp = await chatService.chatHistory(chatId, oldestMessage.messageId);
-        if (!resp.messagesList) {
-            setHasMore(false);
-            setLoadingOld(false);
-            return;
-        }
-        const list = resp.messagesList
-        setOldestMessage(list[list.length - 1])
-        setMessages(prev => {
-            const next = new Map(prev);
-            for (const msg of list) {
-                if (!next.has(msg.messageId)) {
-                    const temp = new Map<number, ChatMessage>();
-                    temp.set(msg.messageId, msg);
-                    next.forEach((v, k) => temp.set(k, v));
-                    next.clear();
-                    temp.forEach((v, k) => next.set(k, v));
-                }
-            }
-            return next;
-        });
-
-        requestAnimationFrame(() => {
-            const newScrollHeight = div.scrollHeight;
-            div.scrollTop = newScrollHeight - prevScrollHeight;
-        });
-
-
-        setLoadingOld(false);
-    }
 
     useEffect(() => {
         const div = scrollRef.current;
@@ -178,7 +143,45 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
 
     useEffect(() => {
         loadMessages();
-    }, [chatId])
+    }, [])
+
+    async function loadOlderMessages() {
+        if (loadingOld || !hasMore) return;
+        const div = scrollRef.current;
+        if (!div) return;
+        setLoadingOld(true);
+        const prevScrollHeight = div.scrollHeight;
+
+        const resp = await chatService.chatHistory(chatId, oldestMessage.messageId);
+        if (!resp.messagesList) {
+            setHasMore(false);
+            setLoadingOld(false);
+            return;
+        }
+        const list = resp.messagesList
+        setOldestMessage(list[list.length - 1])
+        setMessages(prev => {
+            const next = new Map(prev);
+            for (const msg of list) {
+                if (!next.has(msg.messageId)) {
+                    const temp = new Map<number, ChatMessage>();
+                    temp.set(msg.messageId, msg);
+                    next.forEach((v, k) => temp.set(k, v));
+                    next.clear();
+                    temp.forEach((v, k) => next.set(k, v));
+                }
+            }
+            return next;
+        });
+
+        requestAnimationFrame(() => {
+            const newScrollHeight = div.scrollHeight;
+            div.scrollTop = newScrollHeight - prevScrollHeight;
+        });
+
+
+        setLoadingOld(false);
+    }
 
     async function loadMessages() {
         try {

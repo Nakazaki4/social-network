@@ -1,9 +1,9 @@
 'use client';
 import styles from './styles/styles.module.css';
 import ChatCard from './chat.card.client';
-import FloatingChat from './chat.popup.client';
 import { MessageSquareIcon, CloseIcon } from '@/components/ui/icons';
-import { useChatProviderState } from './global.chat.client';
+import { useChatProviderState } from '../../providers/chatProvider';
+import { use, useEffect } from 'react';
 
 export function ChatSection() {
     const { openChats,
@@ -14,7 +14,6 @@ export function ChatSection() {
         handleCloseChat,
         handleCloseAll
     } = useChatProviderState()
-
 
     return (
         <div className={styles.wrapper}>

@@ -10,7 +10,7 @@ import SharedWorekerClient from "@/components/ui/worker";
 import { UserStatsState } from "@/libs/globalTypes";
 import { Counts } from "@/libs/globalTypes";
 import { NotificationProvider } from "@/providers/notifsProvider";
-import { ChatProvider } from "@/features/chat/global.chat.client";
+import { ChatProvider } from "@/providers/chatProvider";
 import { ChatSection } from "@/features/chat";
 import { ChatPortals } from "@/features/chat/portals.client";
 
