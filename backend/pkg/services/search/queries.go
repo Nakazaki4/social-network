@@ -3,7 +3,7 @@ package search
 const (
 	QUERY_GET_SEARCH_USER = `
 		SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy, f.status,
-		       cs.followers_count, cs.followees_count, cs.posts_count,
+		       COALESCE(cs.followers_count, 0), COALESCE(cs.followees_count, 0), COALESCE(cs.posts_count, 0),
 		       (SELECT c.id
 		        FROM chats c
 		        INNER JOIN chat_participants cp1 ON c.id = cp1.chat_id
@@ -14,7 +14,7 @@ const (
 		        LIMIT 1) AS chat_id
 		FROM users u
 		LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
-		JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id
+		LEFT JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id
 		WHERE u.nickname LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR (u.first_name || ' ' || u.last_name) LIKE ?
 		LIMIT 10;
 	`

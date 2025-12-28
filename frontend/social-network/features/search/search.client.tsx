@@ -58,6 +58,8 @@ export function Search() {
       }
     }
     loadAllData()
+    console.log("xxx", allUsers);
+    
   }, [])
 
   // Fetch data for the active tab when search query changes
