@@ -47,7 +47,9 @@ function buildErrorTarget(
   status: number,
   custom?: { title?: string; message?: string }
 ): string {
-  const params = new URLSearchParams();
+  // Parse existing URL to avoid duplicating query parameters
+  const [basePath, existingQuery] = errorRoute.split('?');
+  const params = new URLSearchParams(existingQuery || '');
 
   if (status) params.set('status', String(status));
 
@@ -62,7 +64,7 @@ function buildErrorTarget(
 
   if (apiError.errorDescription) params.set('desc', apiError.errorDescription);
 
-  return `${errorRoute}?${params.toString()}`;
+  return `${basePath}?${params.toString()}`;
 }
 
 function performRedirect(target: string, clientNavigate?: (path: string) => void): never {
@@ -138,13 +140,36 @@ export async function apiFetch<T>(
     rawBody = await response.json().catch(() => null);
 
   } catch (err: any) {
+    // Re-throw Next.js redirects
     if (isServer && err?.digest?.startsWith('NEXT_REDIRECT')) {
       throw err;
     }
     if (isServer && err?.message === 'NEXT_REDIRECT') {
       throw err;
     }
+
+    // Handle network/fetch failures
     const networkMsg = err instanceof Error ? err.message : 'Network failure';
+    const networkError: ApiError = {
+      statusCode: 0,
+      statusText: 'Network Error',
+      errorMessage: errorMessage ?? 'Unable to connect to the server. Please check your connection.',
+      errorTitle: redirectTitle ?? 'Connection Error',
+      errorType: 'alert'
+    };
+
+    // Show user feedback for network errors
+    if (!isServer) {
+      ShowSnackbar({ status: false, message: networkError.errorMessage });
+    } else if (redirectOnError) {
+      // On server, redirect to error page for network failures
+      const target = buildErrorTarget(errorRoute ?? '/error', networkError, 0, {
+        title: redirectTitle,
+        message: errorMessage
+      });
+      performRedirect(target, clientNavigate);
+    }
+
     if (throwOnError) {
       throw new HTTPError(0, networkMsg);
     }
@@ -192,17 +217,29 @@ export async function apiFetch<T>(
   if (apiError.errorType === 'alert') {
     if (!isServer) {
       ShowSnackbar({ status: false, message });
-      if (throwOnError) {
-        throw new HTTPError(status, message, rawBody);
-      }
-      return null;
-    } else {
+    } else if (redirectOnError) {
+      // On server, redirect to error page for alert errors
       const target = buildErrorTarget(errorRoute ?? '/error', apiError, status, {
         title: redirectTitle,
         message: errorMessage
       });
       performRedirect(target, clientNavigate);
     }
+    if (throwOnError) {
+      throw new HTTPError(status, message, rawBody);
+    }
+    return null;
+  }
+
+  // Handle any other error types
+  if (!isServer && redirectOnError) {
+    ShowSnackbar({ status: false, message });
+  } else if (isServer && redirectOnError) {
+    const target = buildErrorTarget(errorRoute ?? '/error', apiError, status, {
+      title: redirectTitle,
+      message: errorMessage
+    });
+    performRedirect(target, clientNavigate);
   }
 
   if (throwOnError) {
