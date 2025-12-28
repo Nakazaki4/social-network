@@ -12,7 +12,6 @@ import {
 import { BellIcon } from '@/components/ui/icons'
 import { useNotifications } from '@/providers/notifsProvider'
 import { useUserStats } from '@/providers/userStatsContext'
-import { chatService } from '../chat'
 
 export function Notifications() {
   const [isOpen, setIsOpen] = useState(false)
@@ -24,22 +23,10 @@ export function Notifications() {
     loading,
     hasMore,
     loadMore,
+    unreadCount,
     markAsRead,
     markAllAsRead,
-    prependNotifications
   } = useNotifications()
-
-  const { state: userStats } = useUserStats()
-  const unreadCount = userStats.unreadNotifications
-
-  useEffect(() => {
-    const onUnMount = chatService.addListener((data) => {
-      if (data.type == 'notification') {
-        prependNotifications(data.payload.notification)
-      }
-    })
-    return onUnMount
-  }, [prependNotifications])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

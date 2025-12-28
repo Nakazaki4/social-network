@@ -83,7 +83,7 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
           >✓ Accept</button>
           <button className={styles.declineButton}
             onClick={declineInvitation}
-            disabled={profile?.status !== 'accepted' || requestHandled}
+            disabled={profile?.status === 'accepted' || requestHandled}
           >× Decline</button>
         </div>
       </div>
