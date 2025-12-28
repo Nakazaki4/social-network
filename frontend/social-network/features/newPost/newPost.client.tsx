@@ -8,6 +8,7 @@ import { useAuth } from '@/providers/authProvider';
 import AvatarHolder from '@/components/ui/avatar_holder/avatarholder.client';
 import { useUserStats } from '@/providers/userStatsContext';
 import { PrivacySelector } from '@/components/ui/PrivacySelector';
+import { MediaUploadButton } from '@/components/ui/MediaUploadButton';
 
 export function NewPostClient({ groupId }: { groupId?: number | null }) {
   const { user } = useAuth();
@@ -17,18 +18,14 @@ export function NewPostClient({ groupId }: { groupId?: number | null }) {
   const [privacy, setPrivacy] = useState<PrivacyLevel>(groupId ? 'group' : 'public');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedFollowers, setSelectedFollowers] = useState<number[]>([]);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
   if (!isMounted || !user) return null;
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    const MAX_SIZE = 10 * 1024 * 1024; // 10MB
-
+  const handleFileSelect = (files: File[]) => {
     const validFiles = files.filter(file => {
-      if (file.size > MAX_SIZE) {
+      if (file.size > 10 * 1024 * 1024) {
         alert(`File ${file.name} is too large. Maximum size is 10MB.`);
         return false;
       }
@@ -131,23 +128,11 @@ export function NewPostClient({ groupId }: { groupId?: number | null }) {
         )}
 
         <div className={styles.bottomPart}>
-          <button
-            type="button"
-            className={styles.uploadImageButton}
-            onClick={() => fileInputRef.current?.click()}
-            disabled={selectedFiles.length >= 10}
-            title={selectedFiles.length >= 10 ? "Maximum 10 photos allowed" : "Add photos"}
-          >
-            <ImageIcon /> Photo
-          </button>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            hidden
-            onChange={handleFileSelect}
+          <MediaUploadButton
+            onFileSelect={handleFileSelect}
+            disabled={isSubmitting}
+            currentCount={selectedFiles.length}
+            maxCount={10}
           />
 
 

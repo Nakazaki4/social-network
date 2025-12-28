@@ -5,6 +5,7 @@ import styles from './UpdatePost.module.css'
 import { http, fetchMediaClient } from '@/libs/apiFetch'
 import { ImageIcon } from '@/components/ui/icons'
 import { PrivacySelector } from '@/components/ui/PrivacySelector'
+import { MediaUploadButton } from '@/components/ui/MediaUploadButton'
 
 interface UpdatePostProps {
   postId: number
@@ -56,24 +57,13 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
     })
   }
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || [])
-    const MAX_SIZE = 10 * 1024 * 1024; // 10MB
-
-    const validFiles = files.filter(file => {
-      if (file.size > MAX_SIZE) {
-        alert(`File ${file.name} is too large. Maximum size is 10MB.`);
-        return false;
-      }
-      return true;
-    });
-
-    const totalPhotos = mediaIds.length + selectedFiles.length + validFiles.length
+  const handleFileSelect = (files: File[]) => {
+    const totalPhotos = mediaIds.length + selectedFiles.length + files.length
 
     if (totalPhotos > 10) {
       const remaining = 10 - (mediaIds.length + selectedFiles.length)
       if (remaining > 0) {
-        setSelectedFiles(prev => [...prev, ...validFiles.slice(0, remaining)])
+        setSelectedFiles(prev => [...prev, ...files.slice(0, remaining)])
         alert(`Maximum 10 photos allowed. Added ${remaining} photo(s).`)
       } else {
         alert('Maximum 10 photos allowed.')
@@ -81,8 +71,7 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
       return
     }
 
-    setSelectedFiles(prev => [...prev, ...validFiles])
-    if (e.target) e.target.value = ''
+    setSelectedFiles(prev => [...prev, ...files])
   }
 
   const removeFile = (index: number) => {
@@ -193,24 +182,11 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
           )}
 
           <div className={styles.controls}>
-            <button
-              type="button"
-              className={styles.uploadBtn}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={mediaIds.length + selectedFiles.length >= 10}
-            >
-              <ImageIcon />
-              {mediaIds.length + selectedFiles.length > 0
-                ? `${mediaIds.length + selectedFiles.length}/10 Photos`
-                : 'Add Photos'}
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              hidden
-              onChange={handleFileSelect}
+            <MediaUploadButton
+              onFileSelect={handleFileSelect}
+              disabled={isSubmitting}
+              currentCount={mediaIds.length + selectedFiles.length}
+              maxCount={10}
             />
 
             <PrivacySelector
