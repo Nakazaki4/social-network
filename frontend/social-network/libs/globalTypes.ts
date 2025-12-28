@@ -254,7 +254,7 @@ export type MiniProfile = {
   firstName: string;
   lastName: string;
   avatarId: number | null;
-  privacy: 'public' | 'private';
+  privacy: 'public' | 'private' | string;
   chatId: number | null;
   stats: Stats
   joinedAt: string | null;

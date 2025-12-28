@@ -234,11 +234,11 @@ func (v *CreateEventRequestJson) Validate() (bool, string) {
 	if ok, str := utils.TextContentValidationEscape(&v.Description, 5, 4096); !ok {
 		return false, str
 	}
-	if !utils.DateValidation(v.StartAt) {
-		return false, "invalid Date"
+	if ok, str :=utils.StartDateValidation(v.StartAt);!ok {
+		return false, str
 	}
-	if !utils.DateValidation(v.EndAt) {
-		return false, "invalid Date"
+	if ok, str :=utils.EndDateValidation(v.EndAt);!ok {
+		return false, str
 	}
 	if ok, str := utils.TextContentValidationEscape(&v.Location, 5, 100); !ok {
 		return false, str

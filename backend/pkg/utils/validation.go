@@ -57,10 +57,35 @@ func FirstNameLastName(name string) (bool, string) {
 	return nameRegex.MatchString(n), n
 }
 
-// DateValidation validates date in "yyyy-mm-dd" format
 func DateValidation(dateStr string) bool {
-	_, err := time.Parse(time.RFC3339, dateStr) // time.RFC3339 is the format for "2025-11-02T20:00:00Z"
+	_, err := time.Parse(time.RFC3339, dateStr)
 	return err == nil
+}
+
+func StartDateValidation(dateStr string) (bool, string) {
+	check, err := time.Parse(time.RFC3339, dateStr)
+	if err != nil {
+		return false, "Bad Time Format"
+	}
+	now := time.Now()
+	plus30Min := now.Add(30 * time.Minute)
+	if check.Before(plus30Min) {
+		return false, "Start Time must be at least 30 minutes from now"
+	}
+	return true, "Time is valid!"
+}
+
+func EndDateValidation(dateStr string) (bool, string) {
+	check, err := time.Parse(time.RFC3339, dateStr)
+	if err != nil {
+		return false, "Bad Time Format"
+	}
+	now := time.Now()
+	plus30Min := now.Add(60 * time.Minute)
+	if check.Before(plus30Min) {
+		return false, "End Time must be at least 60 minutes from Start Time"
+	}
+	return true, "Time is valid!"
 }
 
 func TextContentValidationEscape(content *string, minLen, maxLen int) (bool, string) {
