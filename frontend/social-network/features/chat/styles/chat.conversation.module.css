@@ -15,12 +15,21 @@
 
 .chatHeader {
     padding: 8px 12px;
-    background: var(--primary-purple);
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
     color: white;
     font-weight: bold;
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.userName {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.userName:hover {
+    opacity: 0.8;
 }
 
 .closeBtn {
