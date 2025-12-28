@@ -1,7 +1,5 @@
 import { http } from "@/libs/apiFetch"
 import { Group, GroupsResponse, CreateGroupPayload, JoinGroupResponse, GroupEventsResponse, Event, MediaUploadResponse } from "./types"
-import { group, log } from "console";
-import { getgroups } from "process";
 
 // group_card.services.ts
 // Minimal service stubs for group_card

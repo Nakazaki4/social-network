@@ -75,6 +75,7 @@ export function RegisterForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) 
 
         try {
             const resp = await authService.register(formData);
+            if (!resp) return   
             const newUser = {
                 userId: String(resp.userId),
                 avatarId: resp.avatarId,
