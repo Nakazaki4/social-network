@@ -37,11 +37,13 @@ export function FollowersList({ userId, type }: FollowersListProps) {
         return <div>Loading...</div>
     }
 
+    console.log(followers);
+    
     return (
         <div className={styles.followersGrid}>
             {followers?.length === 0 && !isLoading ?
                 <EmptyContent type={type} />
-                : followers.map((follower) => (
+                : followers.map((follower) => (                    
                     <MiniProfile key={follower.userId} data={follower} />
                 ))}
         </div>

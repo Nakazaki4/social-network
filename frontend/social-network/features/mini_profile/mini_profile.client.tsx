@@ -25,9 +25,7 @@ export function MiniProfileActions({ data }: { data: MiniProfile }) {
   const [followersCount, setFollowersCount] = useState(data?.stats?.followersCount ?? 0)
   const [followingCount, setFollowingCount] = useState(data?.stats?.followingCount ?? 0)
   const [postsCount, setPostsCount] = useState(data?.stats?.postsCount ?? 0)
-  const [chatId, setChatId] = useState<number | null>(
-    data?.chatId ?? null
-  )
+  const [chatId, setChatId] = useState<number | null>(data?.chatId ?? null)
   const [busy, setBusy] = useState(false)
 
   async function doFollow() {
@@ -131,7 +129,7 @@ export function MiniProfileActions({ data }: { data: MiniProfile }) {
           View Profile
         </a>
         <div className={styles.actionIcons}>
-          {!isCurrentUser && status === 'accepted' ? (
+          {!isCurrentUser && (chatId != null || chatId !=  0) ? (
             <button type="button" className={styles.iconBtn} aria-label="Message" onClick={onMessage}>
               <MessageSquareIcon />
             </button>
