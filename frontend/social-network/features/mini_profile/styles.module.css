@@ -2,7 +2,6 @@
 
 .miniCardLarge {
   width: 100%;
-  max-width: 380px;
   background: var(--white);
   border-radius: var(--border-radius-xl);
   padding: var(--spacing-2xl) var(--spacing-xl) var(--spacing-xl);

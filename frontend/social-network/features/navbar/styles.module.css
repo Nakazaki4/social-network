@@ -94,10 +94,6 @@
   transition: background var(--transition-base);
 }
 
-.logoLink:hover {
-  background: var(--gray-50);
-}
-
 .logoIcon {
   width: 44px;
   height: 44px;
@@ -163,8 +159,9 @@
 
 .navLink:hover {
   background: var(--gray-100);
-  color: var(--gray-800);
+  border-color: var(--gray-200);
   transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .navLink:hover img {
@@ -259,6 +256,7 @@
   background: var(--gray-100);
   border-color: var(--gray-200);
   transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .userProfile:active {
@@ -546,6 +544,13 @@
 
   .notificationBtn {
     padding: 8px;
+  }
+
+  .notificationBtn:hover {
+    background: var(--gray-100);
+    border-color: var(--gray-200);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
   }
 
   .notificationBtn img {
