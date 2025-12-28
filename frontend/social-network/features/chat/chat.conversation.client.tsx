@@ -152,7 +152,7 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
         setLoadingOld(true);
         const prevScrollHeight = div.scrollHeight;
 
-        const resp = await chatService.chatHistory(chatId, oldestMessage.messageId);
+        const resp = await chatService.chatHistory(chatId, oldestMessage?.messageId);
         if (!resp.messagesList) {
             setHasMore(false);
             setLoadingOld(false);
