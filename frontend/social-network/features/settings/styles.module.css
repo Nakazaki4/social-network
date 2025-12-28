@@ -1,5 +1,5 @@
 .container {
-  max-width: 1200px;
+  max-width: 900px;
   margin: 20px auto;
   display: flex;
   gap: 24px;
@@ -51,8 +51,8 @@
 }
 
 .navItem:hover {
-  background: #f3f4f6;
-  color: #374151;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .navItem.active {
@@ -126,6 +126,12 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
+  transition: all 0.2s;
+}
+
+.uploadBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .removeBtn {
@@ -136,6 +142,12 @@
   border-radius: 8px;
   font-size: 14px;
   cursor: pointer;
+  transition: all 0.2s;
+}
+
+.removeBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .form {
@@ -194,6 +206,12 @@
   border: 1px solid #d1d5db;
   border-radius: 8px;
   cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancelBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .saveBtn {
@@ -204,6 +222,12 @@
   border-radius: 8px;
   font-weight: 500;
   cursor: pointer;
+  transition: all 0.2s;
+}
+
+.saveBtn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .saveBtn:disabled {
@@ -243,6 +267,12 @@
   font-weight: 500;
   cursor: pointer;
   margin-top: 16px;
+  transition: all 0.2s;
+}
+
+.updateBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .privacyOptions {
@@ -301,6 +331,12 @@
   border-radius: 8px;
   font-weight: 500;
   cursor: pointer;
+  transition: all 0.2s;
+}
+
+.deleteBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .devicesList {
