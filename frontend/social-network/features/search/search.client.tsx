@@ -97,7 +97,6 @@ export function Search() {
     loadData()
   }, [debouncedQuery, activeTab])
 
-  console.log("allGroups azeazeazeazeazeaze ",allGroups)
 
   // Set up post update/delete listeners
   useEffect(() => {
