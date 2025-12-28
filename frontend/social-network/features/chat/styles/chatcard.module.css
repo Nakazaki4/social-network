@@ -13,7 +13,7 @@
   background: rgba(0, 0, 0, 0.04);
 }
 
-.avatar img{
+.avatar img {
   border-radius: 50%;
   background-color: var(--primary-purple-light);
   border: solid 1px grey;
@@ -50,4 +50,14 @@
 
 .offline .statusDot {
   background: var(--gray-500);
+}
+
+.unreadCount {
+  background: var(--primary-purple-light);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 12px;
+  margin-left: auto;
 }
