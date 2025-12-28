@@ -129,7 +129,7 @@ export function MiniProfileActions({ data }: { data: MiniProfile }) {
           View Profile
         </a>
         <div className={styles.actionIcons}>
-          {!isCurrentUser && status === 'accepted' ? (
+          {!isCurrentUser && chatId ? (
             <button type="button" className={styles.iconBtn} aria-label="Message" onClick={onMessage}>
               <MessageSquareIcon />
             </button>
