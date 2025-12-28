@@ -64,7 +64,6 @@ func canGetMedia(userID, mediaID int64) bool {
 		if authorID == userID {
 			return true
 		}
-		// if user is the owner of the post then he can get the media
 		if privacy == "public" {
 			return true
 		}
