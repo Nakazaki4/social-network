@@ -303,7 +303,6 @@
   height: 16px;
 }
 
-
 .btn_creat_group {
   background: linear-gradient(135deg, var(--primary-purple), var(--primary-purple-light));
   color: var(--white);

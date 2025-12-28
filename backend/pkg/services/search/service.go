@@ -6,7 +6,7 @@ func GetSearchResults(userID int64, q, searchType string) ([]any, error) {
 
 	switch searchType {
 	case "users":
-		results, err = SearchUsers(q)
+		results, err = SearchUsers(q, userID)
 	case "groups":
 		results, err = SearchGroups(q)
 	case "posts":
