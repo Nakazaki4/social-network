@@ -66,6 +66,8 @@ export function NotificationProvider({ children }) {
             setNotifications(activeNotifications)
             setHasMore(notificationsResponse?.notifications?.length == 20)
 
+            console.log(notificationsResponse.notifications)
+
 
 
             const unreadCount = activeNotifications?.filter(n => n.isRead === 0).length || 0

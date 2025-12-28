@@ -21,7 +21,7 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
     const fetchProfile = async () => {
       const profile = await getMiniProfileServer(notification.actorId)
       setProfile(profile)
-      setRequestHandled(profile?.status == 'accepted')
+      setRequestHandled(profile?.status == 'accepted' || profile?.status == 'declined')
     }
     fetchProfile()
   }, [notification.actorId])
@@ -56,9 +56,6 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
       console.error('Failed to decline follow request:', error)
     }
   }
-
-  console.log("notification.createdAt:", notification.createdAt)
-
 
   return (
     <div className={isRead ? styles.readNotif : styles.notifContainer} onClick={handleClick}>
