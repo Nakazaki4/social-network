@@ -202,9 +202,6 @@ export function Search() {
 }
 
 function UserCard({ user }: { user: types.User }) {
-  // Map privacy level to MiniProfile's expected format
-  const privacyLevel: 'public' | 'private' = user.privacy === 'public' ? 'public' : 'private';
-
   return (
     <MiniProfile data={{
       userId: user.userId,
@@ -213,13 +210,10 @@ function UserCard({ user }: { user: types.User }) {
       firstName: user.firstName,
       lastName: user.lastName,
       avatarId: user.avatarId,
-      aboutMe: null,
-      dateOfBirth: null,
       privacy: user.privacy,
       stats: { postsCount: user.postsCount, followersCount: user.followersCount, followingCount: user.followeesCount },
       joinedAt: null,
-      chatId: user.chatId,
-      email: null
+      chatId: user.chatId
     }} />
   )
 }
