@@ -15,6 +15,7 @@ type UserSearchResult struct {
 	FollowersCount int64   `json:"followersCount"`
 	FolloweesCount int64   `json:"followeesCount"`
 	PostsCount     int64   `json:"postsCount"`
+	ChatId         *int64  `json:"chatId"`
 }
 
 type GroupSearchResult struct {

@@ -20,16 +20,24 @@ func SearchUsers(q string, viewerID int64) ([]any, error) {
 					f.status,
 					cs.followers_count,
 					cs.followees_count,
-					cs.posts_count
+					cs.posts_count,
+					(SELECT c.id
+					 FROM chats c
+					 INNER JOIN chat_participants cp1 ON c.id = cp1.chat_id
+					 INNER JOIN chat_participants cp2 ON c.id = cp2.chat_id
+					 WHERE c.group_id IS NULL
+					   AND cp1.user_id = ?
+					   AND cp2.user_id = u.id
+					 LIMIT 1) AS chat_id
 		         FROM users u
 		         LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
 				 JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id
 		         LIMIT 11`
-		args = []interface{}{viewerID}
+		args = []interface{}{viewerID, viewerID}
 	} else {
 		searchKeyword := "%" + q + "%"
 		query = QUERY_GET_SEARCH_USER
-		args = []interface{}{viewerID, searchKeyword, searchKeyword, searchKeyword, searchKeyword}
+		args = []interface{}{viewerID, viewerID, searchKeyword, searchKeyword, searchKeyword, searchKeyword}
 	}
 
 	rows, err := config.DB.Query(query, args...)
@@ -45,7 +53,7 @@ func SearchUsers(q string, viewerID int64) ([]any, error) {
 
 		err := rows.Scan(&res.ID, &res.Username, &res.Firstname, &res.Lastname,
 			&res.AvatarId, &res.Privacy, &res.Status,
-			&res.FollowersCount, &res.FolloweesCount, &res.PostsCount)
+			&res.FollowersCount, &res.FolloweesCount, &res.PostsCount, &res.ChatId)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "searchUsers (scan)")
 			return nil, err

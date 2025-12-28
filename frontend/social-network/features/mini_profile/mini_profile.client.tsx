@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import styles from './styles.module.css'
 import { http } from '@/libs/apiFetch'
 import { FollowApiResponse } from './types'
 import { useUserStats } from '@/providers/userStatsContext'
 import { MiniProfile } from '@/libs/globalTypes'
 import { useChatProviderState } from '../../providers/chatProvider'
+import { MessageIcon, MessageSquareIcon } from '@/components/ui/icons'
 
 export function MiniProfileActions({ data }: { data: MiniProfile }) {
   const { openChats,
@@ -94,7 +95,7 @@ export function MiniProfileActions({ data }: { data: MiniProfile }) {
       avatarId: data.avatarId,
       online: true,
     }
-    handleOpenChat(user.chatId, user);
+    handleOpenChat(chatId, user);
   }
 
   if (!data) return null
@@ -132,12 +133,7 @@ export function MiniProfileActions({ data }: { data: MiniProfile }) {
         <div className={styles.actionIcons}>
           {!isCurrentUser && status === 'accepted' ? (
             <button type="button" className={styles.iconBtn} aria-label="Message" onClick={onMessage}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path d="M21 15a2 2 0 01-2 2H8l-5 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="currentColor" strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <MessageSquareIcon />
             </button>
           ) : null}
 

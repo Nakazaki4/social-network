@@ -3,7 +3,15 @@ package search
 const (
 	QUERY_GET_SEARCH_USER = `
 		SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy, f.status,
-		       cs.followers_count, cs.followees_count, cs.posts_count
+		       cs.followers_count, cs.followees_count, cs.posts_count,
+		       (SELECT c.id
+		        FROM chats c
+		        INNER JOIN chat_participants cp1 ON c.id = cp1.chat_id
+		        INNER JOIN chat_participants cp2 ON c.id = cp2.chat_id
+		        WHERE c.group_id IS NULL
+		          AND cp1.user_id = ?
+		          AND cp2.user_id = u.id
+		        LIMIT 1) AS chat_id
 		FROM users u
 		LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
 		JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id

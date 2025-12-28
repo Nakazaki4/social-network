@@ -217,7 +217,7 @@ function UserCard({ user }: { user: types.User }) {
       privacy: user.privacy,
       stats: { postsCount: user.postsCount, followersCount: user.followersCount, followingCount: user.followeesCount },
       joinedAt: null,
-      chatId: null,
+      chatId: user.chatId,
       email: null
     }} />
   )
