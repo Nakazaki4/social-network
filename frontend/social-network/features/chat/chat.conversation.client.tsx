@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useRef, FormEvent } from "react";
+import { useEffect, useState, useRef, FormEvent, useLayoutEffect } from "react";
 import styles from "./styles/chat.conversation.module.css";
 import { chatService } from "@/features/chat/services/chat";
 import { ChatMessage, User } from "./types";
@@ -241,58 +241,57 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
         });
     }
 
-    const handleSubmitMessage = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        if (!input) return
-        setIsLoading(true);
-        try {
-            setUserData(JSON.parse(localStorage.getItem("social_network-user")))
-            const chatMessage = {
-                messageId: 0,
-                chatId: chatId,
-                senderId: Number(userData.userId),
-                content: input,
-                seenState: 'sent',
-                createdAt: Date.now().toString(),
-                updatedAt: Date.now().toString(),
-                senderData: null
+    const sendMessageDebounced = useDebounceCbf(
+        async (chatMessage) => {
+            try {
+                setIsLoading(true)
+                const resp = await chatService.sendChatMessage(chatMessage, chatId);
+
+                const chatMessageResponse = {
+                    messageId: resp.messageId,
+                    chatId: resp.chatId,
+                    senderId: resp.senderId,
+                    content: resp.content,
+                    seenState: resp.seenState,
+                    createdAt: resp.createdAt,
+                    updatedAt: resp.updatedAt,
+                    senderData: resp.senderData,
+                };
+
+                setLastMessage(chatMessageResponse);
+                setMessages(prev => {
+                    const next = new Map(prev);
+                    next.set(chatMessageResponse.messageId, chatMessageResponse);
+                    return next;
+                });
+                setInput("");
+            } finally {
+                setIsLoading(false);
             }
-            const resp = await chatService.sendChatMessage(chatMessage, chatId);
-            const chatMessageResponse = {
-                messageId: resp.messageId,
-                chatId: resp.chatId,
-                senderId: resp.senderId,
-                content: resp.content,
-                seenState: resp.seenState,
-                createdAt: resp.createdAt,
-                updatedAt: resp.updatedAt,
-                senderData: resp.senderData,
-            };
-            setLastMessage(chatMessageResponse)
-            setMessages(prev => {
-                const next = new Map(prev);
-                next.set(chatMessageResponse.messageId, chatMessageResponse);
-                return next;
-            })
-            setInput("");
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    scrollRef.current.scrollTop = scrollRef.current.scrollHeight; // scoll down after submiting a msg
-                })
-            })
-        } catch (error) {
-            console.error("Failed to send message:", error);
-        } finally {
-            setIsLoading(false);
-        }
+        },
+        300
+    );
+
+    const handleSubmitMessage = async () => {
+        if (!input || isLoading) return;
+        const chatMessage = {
+            messageId: 0,
+            chatId,
+            senderId: Number(userData.userId),
+            content: input,
+            seenState: "sent",
+            createdAt: Date.now().toString(),
+            updatedAt: Date.now().toString(),
+            senderData: null
+        };
+
+        sendMessageDebounced(chatMessage);
     };
 
-    const handleSubmitDebounced = useDebounceCbf(handleSubmitMessage, 200)
-
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        handleSubmitDebounced(e);
-    }
+        handleSubmitMessage();
+    };
 
     const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
         setInput(e.target.value);
@@ -308,6 +307,17 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
             }
         })
     };
+
+    useLayoutEffect(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        if (lastMessage?.senderId != userData?.userId) return
+
+        el.scrollTo({
+            top: el.scrollHeight,
+            behavior: "smooth",
+        });
+    }, [lastMessage]);
 
     return (
         <div className={styles.chatContainer}>
