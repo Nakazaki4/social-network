@@ -210,13 +210,10 @@ function UserCard({ user }: { user: types.User }) {
       firstName: user.firstName,
       lastName: user.lastName,
       avatarId: user.avatarId,
-      aboutMe: null,
-      dateOfBirth: null,
       privacy: user.privacy,
       stats: { postsCount: user.postsCount, followersCount: user.followersCount, followingCount: user.followeesCount },
       joinedAt: null,
-      chatId: user.chatId,
-      email: null
+      chatId: user.chatId
     }} />
   )
 }
