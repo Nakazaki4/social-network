@@ -149,6 +149,10 @@ func HandleUpdatePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Validate privacy
+	if req.Privacy == PrivacyGroup {
+		utils.BadRequest(w, "You cant change group post privacy setting", utils.ErrorTypeAlert)
+		return
+	}
 	if !validatePrivacy(req.Privacy) {
 		utils.BadRequest(w, "Invalid privacy setting", utils.ErrorTypeAlert)
 		return

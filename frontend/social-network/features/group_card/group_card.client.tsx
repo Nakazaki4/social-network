@@ -10,11 +10,12 @@ import { useState } from 'react';
 
 interface GroupCardClientProps {
   groups: Group[];
-  isMyGroups: boolean;
   onJoinGroup: (groupId: number) => void;
 }
 
-export default function GroupCardClient({ groups, isMyGroups, onJoinGroup }: GroupCardClientProps) {
+export default function GroupCardClient({ groups, onJoinGroup }: GroupCardClientProps) {
+
+  
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [joiningGroupId, setJoiningGroupId] = useState<number | null>(null);
 
@@ -44,7 +45,7 @@ export default function GroupCardClient({ groups, isMyGroups, onJoinGroup }: Gro
     if (!events || events.length === 0) return null;
 
     const now = new Date();
-    
+
     const activeEvents = events.filter(event => {
       const endDate = new Date(event.endAt);
       return endDate >= now;
@@ -52,7 +53,7 @@ export default function GroupCardClient({ groups, isMyGroups, onJoinGroup }: Gro
 
     if (activeEvents.length === 0) return null;
 
-    return activeEvents.sort((a, b) => 
+    return activeEvents.sort((a, b) =>
       new Date(a.startAt).getTime() - new Date(b.startAt).getTime()
     )[0];
   };
@@ -69,7 +70,7 @@ export default function GroupCardClient({ groups, isMyGroups, onJoinGroup }: Gro
       <div className={styles.group_card}>
         {groups.map((group) => {
           const nextEvent = getNextEvent(group.events);
-          
+          console.log("group.ismember",group.status)
           return (
             <div key={group.groupId} className={styles.single_group_card}>
               <div className={styles.group_header}>
@@ -103,7 +104,7 @@ export default function GroupCardClient({ groups, isMyGroups, onJoinGroup }: Gro
                   </div>
                 )}
                 <div className={styles.group_actions}>
-                  {isMyGroups ? (
+                  {(group.status=="accepted") ?(
                     <>
                       <Link
                         href={`/groups/${group.groupId}/posts`}
@@ -111,7 +112,7 @@ export default function GroupCardClient({ groups, isMyGroups, onJoinGroup }: Gro
                       >
                         View Group
                       </Link>
-                      <button 
+                      <button
                         className={styles.btn_invite}
                         onClick={() => handleInviteClick(group.groupId.toString())}
                       >
@@ -129,7 +130,7 @@ export default function GroupCardClient({ groups, isMyGroups, onJoinGroup }: Gro
                         Request Declined
                       </button>
                     ) : (
-                      <button 
+                      <button
                         className={styles.btn_join_group}
                         onClick={() => handleJoinClick(group.groupId)}
                         disabled={joiningGroupId === group.groupId}

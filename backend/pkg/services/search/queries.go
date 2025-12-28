@@ -1,6 +1,12 @@
 package search
 
 const (
+
+	SELECT_MEMBER_STATUS_BY_USER = `
+		SELECT COALESCE(status, 'no_status') FROM group_members WHERE group_id = ? AND user_id = ?
+	`
+
+
 	QUERY_GET_SEARCH_USER = `
 		SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy, f.status,
 		       COALESCE(cs.followers_count, 0), COALESCE(cs.followees_count, 0), COALESCE(cs.posts_count, 0),
@@ -21,11 +27,11 @@ const (
 	`
 
 	QUERY_GET_SEARCH_GROUP = `
-		SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id
-		FROM groups g
-		WHERE g.title LIKE ? 
-		LIMIT 10;
-	`
+    SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id 
+    FROM groups g
+    WHERE g.title LIKE ? 
+    LIMIT 10;
+`
 
 	QUERY_GET_SEARCH_POST = `
 		SELECT

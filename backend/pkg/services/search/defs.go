@@ -20,6 +20,7 @@ type UserSearchResult struct {
 
 type GroupSearchResult struct {
 	ID          int64   `json:"groupId" db:"id"`
+	Status      string  `json:"status"`
 	Name        string  `json:"title" db:"title"`
 	Description *string `json:"description,omitempty" db:"description"`
 	AvatarId    *int64  `json:"avatarId,omitempty" db:"avatar_id"`

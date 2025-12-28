@@ -38,19 +38,30 @@ export interface Post {
   groupId: number | null; // Nullable
 }
 
-// 4. Group Definition
-export interface Group {
+// // 4. Group Definition
+// export interface Group {
+//   groupId: number;
+//   title: string;
+//   description: string | null;
+//   avatarId?: number | null; // Optional field (might be undefined)
+//   creatorId: number;
+//   memberCount: number;
+//   status: 'accepted' | 'pending' | 'declined' | null;
+//   chatId?: number;
+//   createdAt?: string;
+//   upcomingEvent?: {
+//     title: string;
+//     date: string;
+//   };
+// }
+
+export type Group = {
   groupId: number;
   title: string;
-  description: string | null;
-  avatarId?: number | null; // Optional field (might be undefined)
+  description: string;
+  avatarId: number;
   creatorId: number;
   memberCount: number;
-  status: 'accepted' | 'pending' | 'declined' | null;
-  chatId?: number;
-  createdAt?: string;
-  upcomingEvent?: {
-    title: string;
-    date: string;
-  };
-}
+  createdAt: string;
+  status: 'declined' | 'accepted' | 'pending'; // membership status
+};

@@ -85,3 +85,4 @@ export interface MediaUploadResponse {
   fileType: string;
   uploadedAt: string;
 }
+

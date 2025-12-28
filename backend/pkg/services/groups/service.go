@@ -208,10 +208,11 @@ func GetGroupInfoHttp(w http.ResponseWriter,
 func GroupsInfo(w http.ResponseWriter, r *http.Request,
 	response *BrowseGroupsResponseJson, context string,
 ) bool {
+	userId := utils.GetUserIdFromContext(r)
 	limit := utils.GetQuerryPramInt(r, "limit")
 	lastItemId := utils.GetQuerryPramInt(r, "lastItemId")
 
-	err := SelectGroupsById(limit, lastItemId, response)
+	err := SelectGroupsById(userId, limit, lastItemId, response)
 	if err != nil {
 		utils.BackendErrorTarget(err, context)
 		utils.IdentifySqlError(w, err)

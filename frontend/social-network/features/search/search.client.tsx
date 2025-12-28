@@ -10,12 +10,13 @@ import type { Post } from '@/libs/globalTypes'
 import PostCard from '../posts/PostCard'
 import { useAuth } from '@/providers/authProvider'
 import { useRouter } from 'next/navigation'
-import { GroupCard } from '@/components/ui/group-card/group-card'
+import GroupCardClient from '@/features/group_card/group_card.client'
+import { Group } from '@/features/group_card/types'
 
 export function Search() {
   const { user } = useAuth()
   const [allUsers, setAllUsers] = useState<types.User[]>([])
-  const [allGroups, setAllGroups] = useState<types.Group[]>([])
+  const [allGroups, setAllGroups] = useState<Group[]>([])
   const [allPosts, setAllPosts] = useState<Post[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState<'users' | 'groups' | 'posts'>('users')
@@ -32,22 +33,15 @@ export function Search() {
       console.error('Failed to join group:', error)
     }
   }
-
-  const handleViewGroup = (groupId: number) => {
-    router.push(`/groups/${groupId}`)
-  }
-
-  const handleInviteUsers = (groupId: number) => {
-    router.push(`/groups/${groupId}/invite`)
-  }
-
+    //this comment just for push 
+    
   // Load all data initially on mount
   useEffect(() => {
     const loadAllData = async () => {
       try {
         const [usersRes, groupsRes, postsRes] = await Promise.all([
           http.get<types.User[]>('/api/v1/search?q=&type=users'),
-          http.get<types.Group[]>('/api/v1/search?q=&type=groups'),
+          http.get<Group[]>('/api/v1/search?q=&type=groups'),
           http.get<Post[]>('/api/v1/search?q=&type=posts')
         ])
         setAllUsers(usersRes || [])
@@ -68,7 +62,7 @@ export function Search() {
         try {
           const [usersRes, groupsRes, postsRes] = await Promise.all([
             http.get<types.User[]>('/api/v1/search?q=&type=users'),
-            http.get<types.Group[]>('/api/v1/search?q=&type=groups'),
+            http.get<Group[]>('/api/v1/search?q=&type=groups'),
             http.get<Post[]>('/api/v1/search?q=&type=posts')
           ])
           setAllUsers(usersRes || [])
@@ -90,7 +84,7 @@ export function Search() {
           const usersRes = await http.get<types.User[]>(`/api/v1/search${searchParam}&type=users`)
           setAllUsers(usersRes || [])
         } else if (activeTab === 'groups') {
-          const groupsRes = await http.get<types.Group[]>(`/api/v1/search${searchParam}&type=groups`)
+          const groupsRes = await http.get<Group[]>(`/api/v1/search${searchParam}&type=groups`)
           setAllGroups(groupsRes || [])
         } else if (activeTab === 'posts') {
           const postsRes = await http.get<Post[]>(`/api/v1/search${searchParam}&type=posts`)
@@ -103,6 +97,7 @@ export function Search() {
 
     loadData()
   }, [debouncedQuery, activeTab])
+
 
   // Set up post update/delete listeners
   useEffect(() => {
@@ -178,15 +173,12 @@ export function Search() {
         )}
         {activeTab === 'groups' && (
           <div className={styles.resultsGrid}>
-            {allGroups.map(group => (
-              <GroupCard
-                key={group.groupId}
-                group={group}
-                onJoinGroup={handleJoinGroup}
-                onViewGroup={handleViewGroup}
-                onInviteUsers={handleInviteUsers}
-              />
-            ))}
+
+            {/* export default function ({ groups, isMyGroups, onJoinGroup }: GroupCardClientProps) { */}
+            <GroupCardClient
+              groups={allGroups}
+              onJoinGroup={handleJoinGroup}
+            />
           </div>
         )}
         {activeTab === 'posts' && (
