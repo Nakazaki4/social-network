@@ -337,55 +337,7 @@
   opacity: 1;
 }
 
-.chatButton {
-  position: relative;
-  /* background: var(--primary-purple); */
-  border: none;
-  cursor: pointer;
-  padding: 10px;
-  border-radius: var(--border-radius-full);
-  transition: all var(--transition-base) ease;
-  display: none;
-  flex-shrink: 0;
-  box-shadow: var(--shadow-md);
-}
 
-.chatButton:hover {
-  /* background: var(--primary-purple-dark); */
-  transform: scale(1.05);
-  box-shadow: var(--shadow-lg);
-}
-
-.chatButton:active {
-  transform: scale(0.95);
-}
-
-.chatButton img {
-  width: 24px;
-  height: 24px;
-  filter: brightness(0) invert(1);
-  display: block;
-}
-
-.chatPopout {
-  position: absolute;
-  top: calc(var(--navbar-height) + 8px);
-  right: 0;
-  width: 360px;
-  height: 520px;
-  /* background: var(--white);
-  border-radius: var(--border-radius-xl); */
-  box-shadow: var(--shadow-xl);
-  z-index: 2000;
-  display: none;
-  border: 1px solid var(--gray-200);
-  overflow: hidden;
-}
-
-.chatPopout.open {
-  display: flex;
-  flex-direction: column;
-}
 
 .logout {
   color: var(--red-600);
@@ -404,15 +356,38 @@
   color: var(--red-700);
 }
 
+.chatPopout {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 360px;
+  height: 520px;
+  background: var(--white);
+  border-radius: var(--border-radius-xl);
+  box-shadow: var(--shadow-xl);
+  z-index: 2000;
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+}
+
+.chatButtonWrapper {
+  display: none;
+}
+
 @media (max-width: 1300px) {
-  .chatButton {
+  .chatButtonWrapper {
     display: block;
   }
+}
 
-  .navbar {
-    --navbar-padding-x: 80px;
+@media (max-width: 1333px) {
+  .brandText {
+    display: none;
   }
 }
+
+
 
 @media (max-width: 1200px) {
   .navbar {
@@ -558,14 +533,7 @@
     height: 22px;
   }
 
-  .chatButton {
-    padding: 8px;
-  }
 
-  .chatButton img {
-    width: 22px;
-    height: 22px;
-  }
 
   .profileMenu {
     right: 12px;
@@ -579,11 +547,13 @@
   }
 
   .chatPopout {
-    right: 12px;
     width: calc(100vw - 24px);
     max-width: 360px;
-    top: calc(var(--navbar-height) + 6px);
+    left: 50%;
+    transform: translateX(-50%);
   }
+
+
 }
 
 @media (max-width: 640px) {
@@ -676,14 +646,7 @@
     height: 20px;
   }
 
-  .chatButton {
-    padding: 6px;
-  }
 
-  .chatButton img {
-    width: 20px;
-    height: 20px;
-  }
 
   .profileMenu {
     right: 8px;
@@ -703,10 +666,10 @@
   }
 
   .chatPopout {
-    right: 8px;
-    top: calc(var(--navbar-height) + 4px);
     height: 480px;
   }
+
+
 }
 
 @media (max-width: 360px) {
