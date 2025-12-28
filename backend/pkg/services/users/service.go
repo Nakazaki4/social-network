@@ -81,9 +81,8 @@ func GetUserProfile(w http.ResponseWriter, profileUserId, viewerUserId int64, co
 		}
 	}
 
-	if viewerUserId == profileUserId {
-		response.Email = &profile.Email
-	}
+	// Always set email
+	response.Email = &profile.Email
 
 	response.Nickname = profile.Nickname
 	response.FirstName = profile.FirstName

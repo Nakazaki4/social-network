@@ -2,7 +2,6 @@ package socket
 
 import (
 	"errors"
-	"fmt"
 	"time"
 
 	"social/pkg/utils"
@@ -116,7 +115,6 @@ func (c *Client) typing(e Event) error {
 		return errors.New("no typing indicator on the payload")
 	}
 	var chatId = e.Payload.TypingIndicator.ChatId
-	fmt.Print(chatId, c.userChats)
 	if _, exists := c.userChats[chatId]; !exists {
 		return errors.New("your not a part of this chat")
 	}

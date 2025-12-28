@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { GroupService } from "@/features/group_card/group_card.services";
+import { GroupService } from "@/features/group_page/group_page.services";
 import GroupPageServer from '@/features/group_page/group_page.server'
 import TabbedNavigation from '@/features/group_page/Tabbed_Navigation.client'
 import styles from '@/features/group_page/styles.module.css'

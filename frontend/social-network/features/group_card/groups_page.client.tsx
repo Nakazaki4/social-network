@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import CreateGroupModal from "./creat_group.client";
 import GroupCardClient from "./group_card.client";
-import { GroupService } from "./group_card.services";
+import { GroupService } from "../group_page/group_page.services";
 import { Group, CreateGroupPayload } from "./types";
 import styles from './styles.module.css';
 
@@ -39,8 +39,8 @@ export default function GroupsPageClient({
 
   async function handleSubmit(payload: CreateGroupPayload) {
     try {
-      const newGroup = await GroupService.createGroup(payload);
-      console.log("Group created:", newGroup);
+      await GroupService.createGroup(payload);
+      // console.log("Group created:", newGroup);
       
       // Refresh both lists
       setIsRefreshing(true);

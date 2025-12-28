@@ -8,8 +8,20 @@ const (
 
 
 	QUERY_GET_SEARCH_USER = `
-		SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy
+		SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy, f.status,
+		       COALESCE(cs.followers_count, 0), COALESCE(cs.followees_count, 0), COALESCE(cs.posts_count, 0),
+		       (SELECT c.id
+		        FROM chats c
+		        INNER JOIN chat_participants cp1 ON c.id = cp1.chat_id
+		        INNER JOIN chat_participants cp2 ON c.id = cp2.chat_id
+		        WHERE c.group_id IS NULL
+		          AND c.status = 'active'
+		          AND cp1.user_id = ?
+		          AND cp2.user_id = u.id
+		        LIMIT 1) AS chat_id
 		FROM users u
+		LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
+		LEFT JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id
 		WHERE u.nickname LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR (u.first_name || ' ' || u.last_name) LIKE ?
 		LIMIT 10;
 	`

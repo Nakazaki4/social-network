@@ -3,11 +3,12 @@
 import { useState, useEffect } from 'react'
 import styles from './styles.module.css'
 import { unfollowPerson, followPerson } from './profileSrevice'
-import { FollowIcon, GlobeIcon, MessageIcon } from '@/components/ui/icons'
+import { FollowIcon, GlobeIcon, MessageSquareIcon } from '@/components/ui/icons'
 import { FollowStatus, ProfileAPIResponse } from '@/libs/globalTypes'
 import { useAuth } from '@/providers/authProvider'
 import { useUserStats } from '@/providers/userStatsContext'
 import { useProfileStats } from "./profile.provider";
+import { useChatProviderState } from '@/providers/chatProvider'
 
 export function FollowButton({ targetUserId, initialStatus, isPrivate = false }: { targetUserId: string, initialStatus: FollowStatus, isPrivate?: boolean }) {
     const [status, setStatus] = useState<FollowStatus>(initialStatus);
@@ -61,13 +62,10 @@ export function FollowButton({ targetUserId, initialStatus, isPrivate = false }:
     );
 }
 
-export function MessageButton() {
-    const handleMessage = () => {
-        // TODO: should open the conversation modal
-    }
+export function MessageButton({ onMessage }: { onMessage: () => void }) {
     return (
-        <button className={styles.messageButton} onClick={handleMessage} >
-            <MessageIcon />
+        <button className={styles.messageButton} onClick={onMessage} >
+            <MessageSquareIcon />
             <span>{"Message"}</span>
         </button>
     )
@@ -77,12 +75,36 @@ export function ProfileTopActions({ userId, profile }: { userId: string, profile
     const { user } = useAuth()
     const [mounted, setMounted] = useState(false)
 
+    const {
+        handleOpenChat,
+    } = useChatProviderState()
+
     useEffect(() => setMounted(true), [])
 
     if (!mounted || !user) {
         return <div className={styles.topPart}></div>
     }
     const isOwnProfile = user.userId == userId
+
+    const handleMessageClick = () => {
+        if (profile.chatId) {
+            const user = {
+                userId: profile.userId,
+                chatId: profile.chatId,
+                nickname: profile.nickname || null,
+                firstName: profile.firstName || '',
+                lastName: profile.lastName || '',
+                avatarId: profile.avatarId || null,
+                email: profile.email || '',
+                dateOfBirth: profile.dateOfBirth || '',
+                aboutMe: profile.aboutMe || null,
+                online: false,
+                role: 'member',
+                unreadCount: 0
+            }
+            handleOpenChat(profile.chatId, user)
+        }
+    }
 
     return (
         <div className={styles.topPart}>
@@ -93,7 +115,7 @@ export function ProfileTopActions({ userId, profile }: { userId: string, profile
                         initialStatus={profile.status || null}
                         isPrivate={profile.privacy === 'private'}
                     />
-                    <MessageButton />
+                    <MessageButton onMessage={handleMessageClick} />
                 </>
             )}
         </div>

@@ -1,37 +1,26 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import styles from './styles.module.css'
 import { http } from '@/libs/apiFetch'
 import { FollowApiResponse } from './types'
 import { useUserStats } from '@/providers/userStatsContext'
 import { MiniProfile } from '@/libs/globalTypes'
-import { useChatProviderState } from '../chat/global.chat.client'
+import { useChatProviderState } from '../../providers/chatProvider'
+import { MessageSquareIcon } from '@/components/ui/icons'
 
-
-type Props = {
-  data?: MiniProfile
-}
-
-
-
-export function MiniProfileActions({ data }: Props) {
-  const { openChats,
-    setOpenChats,
-    users,
-    setUsers,
+export function MiniProfileActions({ data }: { data: MiniProfile }) {
+  const {
     handleOpenChat,
-    handleCloseChat,
-    handleCloseAll
   } = useChatProviderState()
 
   const { state, dispatch } = useUserStats();
   const isCurrentUser = state.userId != null && data?.userId != null && state.userId === data.userId;
   const [status, setStatus] = useState<string | null>(data?.status ?? null)
   const [followersCount, setFollowersCount] = useState(data?.stats?.followersCount ?? 0)
-  const [chatId, setChatId] = useState<number | null>(
-    data?.chatId ?? null
-  )
+  const [followingCount] = useState(data?.stats?.followingCount ?? 0)
+  const [postsCount] = useState(data?.stats?.postsCount ?? 0)
+  const [chatId, setChatId] = useState<number | null>(data?.chatId ?? null)
   const [busy, setBusy] = useState(false)
 
   async function doFollow() {
@@ -39,11 +28,10 @@ export function MiniProfileActions({ data }: Props) {
     setBusy(true)
     try {
       const res = await http.post<FollowApiResponse>(`/api/v1/users/${encodeURIComponent(String(data.userId))}/follow`)
-      console.log(res);
-      if (res) { 
+      if (res) {
         const newStatus = res?.status ?? null
         const newChatId = res?.chatId ?? null
-  
+
         setStatus(newStatus)
         setChatId(newChatId)
         if (newStatus === 'accepted') {
@@ -64,12 +52,11 @@ export function MiniProfileActions({ data }: Props) {
     setBusy(true)
     try {
       const res = await http.post<FollowApiResponse>(`/api/v1/users/${encodeURIComponent(String(data.userId))}/unfollow`)
-      console.log(res);
-      
+
       if (res) {
         const newStatus = res?.status ?? null
         const newChatId = res?.chatId ?? null
-        
+
         setStatus(newStatus)
         setChatId(newChatId)
         if (status !== 'pending') {
@@ -78,12 +65,6 @@ export function MiniProfileActions({ data }: Props) {
         }
       }
 
-      // if (newStatus === 'accepted') {
-      //   setFollowersCount(followersCount + 1)
-      //   dispatch({ type: 'INCREMENT_FOLLOWING' });
-      // }
-
-      // setStatus(null)
     } catch (err) {
       console.error('unfollow error', err)
     } finally {
@@ -93,7 +74,6 @@ export function MiniProfileActions({ data }: Props) {
 
   function onMessage() {
     if (!chatId) return
-    // window.location.href = `/chat/${chatId}`
     const user = {
       chatId: data.chatId,
       role: "member",
@@ -108,35 +88,29 @@ export function MiniProfileActions({ data }: Props) {
       avatarId: data.avatarId,
       online: true,
     }
-    handleOpenChat(user.chatId, user);
+    handleOpenChat(chatId, user);
   }
 
   if (!data) return null
-
-  const displayStats = {
-    postsCount: isCurrentUser ? state.postsCount : data?.stats?.postsCount ?? 0,
-    followersCount: isCurrentUser ? state.followersCount : followersCount,
-    followingCount: isCurrentUser ? state.followingCount : data?.stats?.followingCount ?? 0,
-  };
 
   return (
     <>
       <div className={styles.miniStatsLarge}>
         <div className={styles.miniStat}>
           <div className={styles.miniStatValue}>
-            {displayStats.postsCount}
+            {postsCount}
           </div>
           <div className={styles.miniStatLabel}>posts</div>
         </div>
 
         <div className={styles.miniStat}>
-          <div className={styles.miniStatValue}>{displayStats.followersCount}</div>
+          <div className={styles.miniStatValue}>{followersCount}</div>
           <div className={styles.miniStatLabel}>followers</div>
         </div>
 
         <div className={styles.miniStat}>
           <div className={styles.miniStatValue}>
-            {displayStats.followingCount}
+            {followingCount}
           </div>
           <div className={styles.miniStatLabel}>following</div>
         </div>
@@ -150,29 +124,9 @@ export function MiniProfileActions({ data }: Props) {
           View Profile
         </a>
         <div className={styles.actionIcons}>
-          {chatId != null && !isCurrentUser ? (
-            <button
-              type="button"
-              className={styles.iconBtn}
-              aria-label="Message"
-              onClick={onMessage}
-              disabled={!chatId}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden
-              >
-                <path
-                  d="M21 15a2 2 0 01-2 2H8l-5 4V5a2 2 0 012-2h14a2 2 0 012 2v10z"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+          {!isCurrentUser && chatId ? (
+            <button type="button" className={styles.iconBtn} aria-label="Message" onClick={onMessage}>
+              <MessageSquareIcon />
             </button>
           ) : null}
 

@@ -8,7 +8,11 @@ import { useAuth } from '@/providers/authProvider';
 import { ShowSnackbar } from '@/components/ui/snackbar/snackbar';
 
 
-export function LoginForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) {
+interface LoginFormProps {
+    onAuthSuccess?: () => void;
+}
+
+export function LoginForm({ onAuthSuccess }: LoginFormProps) {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [formData, setFormData] = useState({
@@ -36,7 +40,12 @@ export function LoginForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) {
             localStorage.setItem('social_network-user', JSON.stringify(User));
             setUser(User);
             ShowSnackbar({ status: true, message: 'login successfully.' });
-            router.push('/')
+
+            if (onAuthSuccess) {
+                onAuthSuccess();
+            } else {
+                router.push('/');
+            }
         } catch (error) {
             setIsLoading(false);
             console.error("Login failed:", error);
@@ -79,10 +88,24 @@ export function LoginForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) {
                     disabled={isLoading}
                     maxLength={64}
                     minLength={8}
-                    
+
                 />
             </div>
 
+            <div className={styles.rememberMe}>
+                <label className={styles.rememberLabel}>
+                    <input
+                        type="checkbox"
+                        checked={formData.rememberMe}
+                        onChange={(e) =>
+                            setFormData({ ...formData, rememberMe: e.target.checked })
+                        }
+                        disabled={isLoading}
+                    />
+                    <span>Remember me</span>
+                </label>
+            </div>
+            
             <button
                 type="submit"
                 className={styles.submitButton}

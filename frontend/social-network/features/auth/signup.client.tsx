@@ -16,7 +16,11 @@ interface PasswordValidation {
     noSpace: boolean;
 }
 
-export function RegisterForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) {
+interface RegisterFormProps {
+    onAuthSuccess?: () => void;
+}
+
+export function RegisterForm({ onAuthSuccess }: RegisterFormProps) {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [formData, setFormData] = useState({
@@ -75,7 +79,7 @@ export function RegisterForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) 
 
         try {
             const resp = await authService.register(formData);
-            console.log(resp)
+            if (!resp) return   
             const newUser = {
                 userId: String(resp.userId),
                 avatarId: resp.avatarId,
@@ -87,7 +91,12 @@ export function RegisterForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) 
             localStorage.setItem('social_network-user', JSON.stringify(newUser));
             setUser(newUser);
             ShowSnackbar({ status: true, message: 'signup successfully.' });
-            router.push('/');
+
+            if (onAuthSuccess) {
+                onAuthSuccess();
+            } else {
+                router.push('/');
+            }
 
         } catch (error) {
             console.error("Failed to register:", error);

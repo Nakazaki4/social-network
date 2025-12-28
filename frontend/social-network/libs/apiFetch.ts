@@ -3,7 +3,7 @@ import { redirect as nextRedirect } from 'next/navigation';
 import { ShowSnackbar } from '@/components/ui/snackbar/snackbar';
 import { MediaResponse } from './globalTypes';
 
-const BASE_URL = process.env.NEXT_PUBLIC_GO_API_URL ?? '';
+// const BASE_URL = process.env.NEXT_PUBLIC_GO_API_URL ?? '';
 const isServer = typeof window === 'undefined';
 
 export class HTTPError extends Error {
@@ -47,27 +47,28 @@ function buildErrorTarget(
   status: number,
   custom?: { title?: string; message?: string }
 ): string {
-  const params = new URLSearchParams();
+  // Parse existing URL to avoid duplicating query parameters
+  const [basePath, existingQuery] = errorRoute.split('?');
+  const params = new URLSearchParams(existingQuery || '');
 
   if (status) params.set('status', String(status));
 
   if (apiError.statusCode) params.set('code', String(apiError.statusCode));
   if (apiError.statusText) params.set('statusText', apiError.statusText);
 
-  const finalTitle = apiError.errorTitle || custom?.title || 'Error';
+  const finalTitle = apiError.errorTitle ?? custom?.title ?? 'Error';
   params.set('title', finalTitle);
 
-  const finalMessage = apiError.errorMessage || custom?.message || 'An unexpected error occurred';
+  const finalMessage = apiError.errorMessage ?? custom?.message ?? 'An unexpected error occurred';
   params.set('msg', finalMessage);
 
   if (apiError.errorDescription) params.set('desc', apiError.errorDescription);
 
-  return `${errorRoute}?${params.toString()}`;
+  return `${basePath}?${params.toString()}`;
 }
 
 function performRedirect(target: string, clientNavigate?: (path: string) => void): never {
   if (isServer) {
-    console.log(target)
     nextRedirect(target);
   } else {
     if (typeof clientNavigate === 'function') {
@@ -95,7 +96,12 @@ export async function apiFetch<T>(
     redirectTitle,
     errorMessage
   } = opts;
-
+  let BASE_URL = '';
+  if (isServer && !process.env.DEV_MODE) {
+    BASE_URL = process.env.NEXT_PRIVATE_GO_API_URL ?? '';
+  } else {
+    BASE_URL = process.env.NEXT_PUBLIC_GO_API_URL ?? '';
+  }
   const url = `${BASE_URL}${endpoint}`;
 
   const headers: HeadersInit = {
@@ -126,22 +132,52 @@ export async function apiFetch<T>(
       next: nextRevalidate !== undefined ? { revalidate: nextRevalidate } : undefined,
     } as RequestInit);
 
+    if (!response) {
+      throw new Error('No response received from server');
+    }
+
     status = response.status;
     rawBody = await response.json().catch(() => null);
 
   } catch (err: any) {
-    if (isServer && (err.digest?.startsWith('NEXT_REDIRECT') || err.message === 'NEXT_REDIRECT')) {
+    // Re-throw Next.js redirects
+    if (isServer && err?.digest?.startsWith('NEXT_REDIRECT')) {
       throw err;
     }
+    if (isServer && err?.message === 'NEXT_REDIRECT') {
+      throw err;
+    }
+
+    // Handle network/fetch failures
     const networkMsg = err instanceof Error ? err.message : 'Network failure';
+    const networkError: ApiError = {
+      statusCode: 0,
+      statusText: 'Network Error',
+      errorMessage: errorMessage ?? 'Unable to connect to the server. Please check your connection.',
+      errorTitle: redirectTitle ?? 'Connection Error',
+      errorType: 'alert'
+    };
+
+    // Show user feedback for network errors
+    if (!isServer) {
+      ShowSnackbar({ status: false, message: networkError.errorMessage });
+    } else if (redirectOnError) {
+      // On server, redirect to error page for network failures
+      const target = buildErrorTarget(errorRoute ?? '/error', networkError, 0, {
+        title: redirectTitle,
+        message: errorMessage
+      });
+      performRedirect(target, clientNavigate);
+    }
+
     if (throwOnError) {
       throw new HTTPError(0, networkMsg);
     }
     return null;
   }
 
-  if (response.ok && rawBody && rawBody.success === true) {
-    return rawBody.payload;
+  if (response.ok && rawBody !== null && typeof rawBody === 'object' && rawBody.success === true) {
+    return rawBody.payload ?? null;
   }
 
   let apiError: ApiError = {
@@ -151,16 +187,16 @@ export async function apiFetch<T>(
     errorType: 'unknown'
   };
 
-  if (!response.ok && rawBody && rawBody.success === false) {
-    const apiErrorData = rawBody.error || {};
+  if (!response.ok && rawBody !== null && typeof rawBody === 'object' && rawBody.success === false) {
+    const apiErrorData = rawBody.error ?? {};
 
     apiError = {
-      statusCode: apiErrorData.statusCode || status,
-      statusText: apiErrorData.statusText || response.statusText,
-      errorMessage: apiErrorData.errorMessage || apiErrorData.errorMessage || 'Request failed',
-      errorTitle: apiErrorData.errorTitle || apiErrorData.errorTitle,
-      errorDescription: apiErrorData.errorDescription || apiErrorData.errorDescription,
-      errorType: apiErrorData.errorType || 'unknown'
+      statusCode: apiErrorData.statusCode ?? status,
+      statusText: apiErrorData.statusText ?? response.statusText ?? 'Unknown Error',
+      errorMessage: apiErrorData.errorMessage ?? 'Request failed',
+      errorTitle: apiErrorData.errorTitle,
+      errorDescription: apiErrorData.errorDescription,
+      errorType: apiErrorData.errorType ?? 'unknown'
     };
   }
 
@@ -168,10 +204,10 @@ export async function apiFetch<T>(
     performRedirect('/auth', clientNavigate);
   }
 
-  const message = apiError.errorMessage || 'Request failed';
+  const message = apiError.errorMessage ?? 'Request failed';
 
   if (redirectOnError && apiError.errorType === 'redirect') {
-    const target = buildErrorTarget(errorRoute, apiError, status, {
+    const target = buildErrorTarget(errorRoute ?? '/error', apiError, status, {
       title: redirectTitle,
       message: errorMessage
     });
@@ -181,17 +217,29 @@ export async function apiFetch<T>(
   if (apiError.errorType === 'alert') {
     if (!isServer) {
       ShowSnackbar({ status: false, message });
-      if (throwOnError) {
-        throw new HTTPError(status, message, rawBody);
-      }
-      return null;
-    } else {
-      const target = buildErrorTarget(errorRoute, apiError, status, {
+    } else if (redirectOnError) {
+      // On server, redirect to error page for alert errors
+      const target = buildErrorTarget(errorRoute ?? '/error', apiError, status, {
         title: redirectTitle,
         message: errorMessage
       });
       performRedirect(target, clientNavigate);
     }
+    if (throwOnError) {
+      throw new HTTPError(status, message, rawBody);
+    }
+    return null;
+  }
+
+  // Handle any other error types
+  if (!isServer && redirectOnError) {
+    ShowSnackbar({ status: false, message });
+  } else if (isServer && redirectOnError) {
+    const target = buildErrorTarget(errorRoute ?? '/error', apiError, status, {
+      title: redirectTitle,
+      message: errorMessage
+    });
+    performRedirect(target, clientNavigate);
   }
 
   if (throwOnError) {
@@ -211,13 +259,15 @@ export const http = {
 
 
 export async function fetchMediaClient(mediaId: string): Promise<MediaResponse | null> {
+  if (!mediaId) return null;
+
   try {
     const res = await http.get(`/api/v1/media/${encodeURIComponent(mediaId)}`, {
       redirectOnError: false,
       throwOnError: false
     });
     if (!res) return null;
-    if (typeof res === "object" && "payload" in (res as any)) {
+    if (typeof res === "object" && res !== null && "payload" in res) {
       return (res as any).payload as MediaResponse;
     }
     return res as MediaResponse;

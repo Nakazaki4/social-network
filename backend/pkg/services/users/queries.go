@@ -27,11 +27,12 @@ const (
 
 	// Get private chat ID between two users
 	SELECT_CHAT_ID_BETWEEN_USERS = `
-		SELECT c.id 
+		SELECT c.id
 		FROM chats c
 		INNER JOIN chat_participants cp1 ON c.id = cp1.chat_id
 		INNER JOIN chat_participants cp2 ON c.id = cp2.chat_id
 		WHERE c.group_id IS NULL
+		  AND c.status = 'active'
 		  AND cp1.user_id = ?
 		  AND cp2.user_id = ?
 		LIMIT 1`

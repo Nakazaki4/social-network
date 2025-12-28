@@ -10,8 +10,7 @@ import SharedWorekerClient from "@/components/ui/worker";
 import { UserStatsState } from "@/libs/globalTypes";
 import { Counts } from "@/libs/globalTypes";
 import { NotificationProvider } from "@/providers/notifsProvider";
-import { ChatProvider } from "@/features/chat/global.chat.client";
-import { ChatSection } from "@/features/chat";
+import { ChatProvider } from "@/providers/chatProvider";
 import { ChatPortals } from "@/features/chat/portals.client";
 
 
@@ -23,8 +22,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     http.get<NotificationCount>(`/api/v1/notifications/unread-count`),
     http.get<Counts>(`/api/v1/users/${userId}/stats`)
   ]);
-
-  console.log('Layout - notificationsRes:', notificationsRes);
 
   if (!profileRes || !notificationsRes || !counts) {
     return null;

@@ -196,15 +196,15 @@ function UserCard({ user }: { user: types.User }) {
   return (
     <MiniProfile data={{
       userId: user.userId,
-      status: null,
+      status: user.status,
       nickname: user.nickname || '',
       firstName: user.firstName,
       lastName: user.lastName,
       avatarId: user.avatarId,
-      privacy: user.privacy || 'public',
-      stats: { postsCount: 0, followersCount: 0, followingCount: 0 },
+      privacy: user.privacy,
+      stats: { postsCount: user.postsCount, followersCount: user.followersCount, followingCount: user.followeesCount },
       joinedAt: null,
-      chatId: null,
+      chatId: user.chatId
     }} />
   )
 }

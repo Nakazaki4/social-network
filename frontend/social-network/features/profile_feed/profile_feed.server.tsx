@@ -41,7 +41,7 @@ export default function ProfileFeed({ profile, tab: initialTab }: { profile: Pro
 
       <div className={styles.tabContent}>
         {activeTab === 'about' && <AboutSection profile={profile} />}
-        {activeTab === 'posts' && <PostsSection userId={String(profile.userId)} avatarId={profile.avatarId} />}
+        {activeTab === 'posts' && <PostsSection userId={String(profile.userId)} />}
         {activeTab === 'followers' && <FollowersList userId={String(profile.userId)} type="followers" />}
         {activeTab === 'following' && <FollowersList userId={String(profile.userId)} type="following" />}
       </div>

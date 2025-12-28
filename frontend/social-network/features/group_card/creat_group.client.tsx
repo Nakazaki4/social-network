@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { CloseIcon, ImageIcon, UploadIcon } from "@/components/ui/icons"
 import styles from './creategroup.module.css';
 import { CreateGroupPayload } from './types'
-import { GroupService } from "./group_card.services"
+import { GroupService } from "../group_page/group_page.services"
 
 interface CreateGroupModalProps {
   isOpen: boolean;
@@ -149,7 +149,7 @@ const CreateGroupModal: React.FC<CreateGroupModalProps> = ({
       };
       onSubmit(payload);
       handleClose();
-    } catch (err) {
+    } catch {
       setError('Failed to create group. Please try again.');
       setIsUploading(false);
       // Keep modal open

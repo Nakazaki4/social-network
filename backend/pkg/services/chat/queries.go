@@ -37,7 +37,7 @@ const (
 	`
 	//update
 	UPDATE_RESET_UNREAD_COUNT = `
-		UPDATE chat_participants SET unread_count = 0 WHERE user_id = ?
+		UPDATE chat_participants SET unread_count = 0 WHERE chat_id = ? AND user_id = ?
 	`
 	UPDATE_MESSAGE_STATUS = `
 		UPDATE messages SET seen_status = ? WHERE id <= ? AND chat_id = ? AND sender_id <> ? 

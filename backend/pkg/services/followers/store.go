@@ -30,9 +30,12 @@ func toInt64Ptr(ni sql.NullInt64) *int64 {
 func isGroupChat(chatId int64, tx *sql.Tx) (bool, error) {
 	var groupId *int64
 	err := tx.QueryRow(SELECT_CHAT_GROUP_ID, chatId).Scan(&groupId)
-	if err != nil || groupId == nil {
+	if err != nil && err != sql.ErrNoRows {
 		utils.SQLiteErrorTarget(err, SELECT_CHAT_GROUP_ID)
 		return false, err
+	}
+	if groupId == nil {
+		return false, nil
 	}
 
 	return true, nil
@@ -101,17 +104,6 @@ func followUser(followerId, followedId int64) error {
 		if err != nil {
 			utils.SQLiteErrorTarget(err, FOLLOW_REQUEST_QUERY)
 			return err
-		}
-		follower, err := followBack(followerId, followedId)
-		if follower {
-			_, err = tx.Exec(UPDATE_FOLLOW_STATUS,
-				followedId,
-				followerId,
-			)
-			if err != nil {
-				utils.SQLiteErrorTarget(err, UPDATE_FOLLOW_STATUS)
-				return err
-			}
 		}
 		status, err := selectFollowStatus(followerId, followedId)
 		if err != nil {

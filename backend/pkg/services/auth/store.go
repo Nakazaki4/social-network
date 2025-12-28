@@ -93,6 +93,9 @@ func SelectUserSession(session string) (*SessionItemJson, error) {
 		&s.ExpiresAt,
 	)
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
 		utils.SQLiteErrorTarget(err, SELECT_SESSION_BY_SESSION)
 		return nil, err
 	}
@@ -126,7 +129,7 @@ func SelectUserRememberMe(session string) (*RememberMeSqlRow, error) {
 	)
 
 	if err != nil {
-		utils.SQLiteErrorTarget(err, SELECT_REMEMBER_ME_BY_SELECTOR)
+		// utils.SQLiteErrorTarget(err, SELECT_REMEMBER_ME_BY_SELECTOR)
 		return &r, err
 	}
 

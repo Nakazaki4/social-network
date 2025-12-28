@@ -40,3 +40,49 @@ export type EventRsvpResponse = {
   notgoing_count: number;
   ami_going: boolean;
 };
+
+export type GroupEventsResponse = {
+  group_id: number;
+  events: Event[];
+};
+
+export type Group = {
+  groupId: number;
+  title: string;
+  chatId: number;
+  description: string;
+  avatarId: number;
+  creatorId: number;
+  memberCount: number;
+  createdAt: string;
+  status: 'declined' | 'accepted' | 'pending'; // membership status
+  events: Event[];
+};
+
+export type GroupsResponse = {
+    limit: number;
+    totalGroups: number;
+    groups: Group[];
+};
+
+
+export type CreateGroupPayload = {
+  title: string;
+  description: string;
+  avatarId: number | null;
+};
+
+export type JoinGroupResponse = {
+  message: string;
+  groupId: number;
+  status: 'pending' | 'accepted'; // Add other statuses if needed
+};
+
+
+export interface MediaUploadResponse {
+  mediaId: number;
+  mediaPath: string;
+  fileType: string;
+  uploadedAt: string;
+}
+

@@ -1,6 +1,5 @@
 // 1. Common Types (enums for fixed string values)
 type PrivacyLevel = 'public' | 'followers' | 'private';
-type MembershipStatus = 'pending' | 'accepted' | 'declined' | null;
 
 // 2. User Definition
 export interface User {
@@ -10,6 +9,11 @@ export interface User {
   lastName: string;
   avatarId: number | null;
   privacy: PrivacyLevel;
+  status: 'pending' | 'accepted' | 'declined' | null;
+  followersCount: number | 0
+  followeesCount: number | 0
+  postsCount: number | 0
+  chatId: number | null
 }
 
 // 3. Post Definition

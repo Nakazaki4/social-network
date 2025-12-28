@@ -1,14 +1,14 @@
 .form {
   background-color: #ffffff;
   border-radius: 12px;
-  padding: 16px;
+  padding: 32px;
   border: 1px solid #e5e7eb;
   width: 100%;
-  max-width: 600px;
   margin: 0 auto 16px auto;
   box-sizing: border-box;
   display: flex;
   gap: 12px;
+  box-shadow: var(--shadow-md);
 }
 
 .leftPart {
@@ -181,204 +181,10 @@
   gap: 10px;
   flex-wrap: wrap;
   padding-top: 8px;
-  border-top: 1px solid #f3f4f6;
 }
 
-.uploadImageButton,
-.privacyButton {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 8px 12px;
-  border-radius: 8px;
-  transition: background-color 0.2s ease;
-  white-space: nowrap;
-}
 
-.uploadImageButton:hover:not(:disabled),
-.privacyButton:hover:not(:disabled) {
-  background-color: #f3f4f6;
-}
 
-.uploadImageButton:disabled,
-.privacyButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.uploadImageButton {
-  color: #000;
-}
-
-.uploadImageButton svg {
-  color: #8a63d2;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.privacyButton {
-  color: #374151;
-  border: 1px solid #e5e7eb;
-  background-color: #f7f7f7;
-}
-
-.privacyButton svg {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-}
-
-/* Privacy Dropdown */
-.privacyContainer {
-  position: relative;
-}
-
-.dropdownBackdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 9;
-}
-
-.privacyDropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 8px;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-  z-index: 10;
-  min-width: 240px;
-  overflow: hidden;
-}
-
-.privacyOption {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 16px;
-  border: none;
-  background: white;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.privacyOption:hover {
-  background-color: #f9fafb;
-}
-
-.privacyOption.active {
-  background-color: #f0fdf4;
-}
-
-.privacyOptionIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  color: #6b7280;
-}
-
-.privacyOption.active .privacyOptionIcon {
-  color: #059669;
-}
-
-.privacyOptionContent {
-  flex: 1;
-}
-
-.privacyOptionLabel {
-  font-size: 14px;
-  font-weight: 500;
-  color: #1f2937;
-}
-
-.privacyOption.active .privacyOptionLabel {
-  font-weight: 600;
-  color: #059669;
-}
-
-.privacyOptionDesc {
-  font-size: 12px;
-  color: #6b7280;
-  margin-top: 2px;
-}
-
-.privacyOptionCheck {
-  color: #059669;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-/* Followers Selector */
-.followersSelector {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
-
-.followersSelector button {
-  background-color: #f3f4f6;
-  color: #374151;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.followersSelector button:hover:not(:disabled) {
-  background-color: #e5e7eb;
-  border-color: #d1d5db;
-}
-
-.followersSelector button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.addFriendsPopup {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-
-.addFriendsPopup > * {
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-/* Action Button */
 .actionButton {
   background-color: var(--primary-purple);
   color: #ffffff;
@@ -402,7 +208,6 @@
   cursor: not-allowed;
 }
 
-/* Responsive */
 @media (max-width: 640px) {
   .form {
     padding: 12px;

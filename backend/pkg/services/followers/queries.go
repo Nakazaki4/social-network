@@ -91,6 +91,7 @@ const (
 			FROM chats ch
 			JOIN chat_participants cp1 ON cp1.chat_id = ch.id AND cp1.user_id = ?
 			JOIN chat_participants cp2 ON cp2.chat_id = ch.id AND cp2.user_id = u.id
+			WHERE ch.group_id IS NULL AND ch.status = 'active'
 			LIMIT 1
 		) as chatId,
 		u.created_at
@@ -114,6 +115,7 @@ const (
 			FROM chats ch
 			JOIN chat_participants cp1 ON cp1.chat_id = ch.id AND cp1.user_id = ?
 			JOIN chat_participants cp2 ON cp2.chat_id = ch.id AND cp2.user_id = u.id
+			WHERE ch.group_id IS NULL AND ch.status = 'active'
 			LIMIT 1
 		) as chatId,
 		u.created_at
@@ -137,6 +139,7 @@ const (
 	    FROM chats ch
 	    JOIN chat_participants cp1 ON cp1.chat_id = ch.id AND cp1.user_id = ?
 	    JOIN chat_participants cp2 ON cp2.chat_id = ch.id AND cp2.user_id = u.id
+	    WHERE ch.group_id IS NULL AND ch.status = 'active'
 	    ORDER BY ch.updated_at DESC
 	    LIMIT 1
 	  ) AS chatId,

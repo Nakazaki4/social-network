@@ -3,15 +3,14 @@
 
 import { useState } from "react";
 import CreateGroupModal from "./creat_group.client";
-import { GroupService } from "./group_card.services"
+import { GroupService } from "../group_page/group_page.services"
 import styles from './styles.module.css';
 
 export default function GroupsUI() {
   const [isOpen, setIsOpen] = useState(false);
 
   function handleSubmit(payload) {
-    const creat = GroupService.createGroup(payload)
-    console.log("create group payload", creat);
+    GroupService.createGroup(payload)
     setIsOpen(false);
   }
 

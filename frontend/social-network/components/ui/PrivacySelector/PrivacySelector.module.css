@@ -1,0 +1,181 @@
+.privacyContainer {
+  position: relative;
+}
+
+.privacyButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm, 0.5rem);
+  padding: var(--spacing-sm, 0.5rem) var(--spacing-md, 1rem);
+  border: 1px solid var(--gray-300, #d1d5db);
+  border-radius: var(--border-radius, 6px);
+  background: var(--white, white);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-700, #374151);
+  transition: all var(--transition-base, 0.2s);
+  white-space: nowrap;
+}
+
+.privacyButton:hover:not(:disabled) {
+  border-color: var(--primary-purple, #6b2d8f);
+  background: var(--background-cream, #fef7f3);
+  color: var(--primary-purple, #6b2d8f);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+}
+
+.privacyButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--gray-100, #f3f4f6);
+  color: var(--gray-400, #9ca3af);
+}
+
+.privacyButton svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.dropdownBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.privacyDropdown {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--white, white);
+  border: 1px solid var(--gray-200, #e5e7eb);
+  border-radius: var(--border-radius-lg, 12px);
+  box-shadow: var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.1));
+  min-width: 320px;
+  max-width: 420px;
+  overflow: hidden;
+  z-index: 1000;
+  animation: slideUp var(--transition-slow, 0.3s) ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+.privacyOption {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md, 1rem);
+  padding: var(--spacing-md, 1rem);
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-base, 0.2s);
+  border-bottom: 1px solid var(--gray-100, #f3f4f6);
+}
+
+.privacyOption:last-child {
+  border-bottom: none;
+}
+
+.privacyOption:hover {
+  background: var(--background-cream, #fef7f3);
+  padding-left: var(--spacing-lg, 1.5rem);
+}
+
+.privacyOption.active {
+  background: rgba(107, 45, 143, 0.08);
+  border-left: 3px solid var(--primary-purple, #6b2d8f);
+}
+
+.privacyOptionIcon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-purple, #6b2d8f);
+}
+
+.privacyOptionContent {
+  flex: 1;
+}
+
+.privacyOptionLabel {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gray-900, #111827);
+  margin-bottom: var(--spacing-xs, 0.25rem);
+}
+
+.privacyOptionDesc {
+  font-size: 13px;
+  color: var(--gray-600, #4b5563);
+  line-height: 1.4;
+}
+
+.privacyOptionCheck {
+  color: var(--primary-purple, #6b2d8f);
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.addFriendsPopup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+}
+
+.addFriendsPopup > * {
+  background: white;
+  border: 1px solid var(--gray-200, #e5e7eb);
+  border-radius: var(--border-radius-lg, 12px);
+  box-shadow: var(--shadow-xl, 0 20px 25px -5px rgba(0, 0, 0, 0.1));
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* Responsive design */
+@media (max-width: 640px) {
+  .privacyDropdown {
+    min-width: 280px;
+    max-width: 90vw;
+  }
+
+  .privacyButton {
+    width: 100%;
+    justify-content: center;
+  }
+}

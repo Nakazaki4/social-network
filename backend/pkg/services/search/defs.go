@@ -5,12 +5,17 @@ type SearchResponse struct {
 }
 
 type UserSearchResult struct {
-	ID        int64   `json:"userId" db:"id"`
-	Username  *string `json:"nickname" db:"nickname"`
-	Firstname string  `json:"firstName" db:"first_name"`
-	Lastname  string  `json:"lastName" db:"last_name"`
-	AvatarId  *int64  `json:"avatarId" db:"avatar_id"`
-	Privacy   string  `json:"privacy" db:"privacy"`
+	ID             int64   `json:"userId" db:"id"`
+	Username       *string `json:"nickname" db:"nickname"`
+	Firstname      string  `json:"firstName" db:"first_name"`
+	Lastname       string  `json:"lastName" db:"last_name"`
+	AvatarId       *int64  `json:"avatarId" db:"avatar_id"`
+	Privacy        string  `json:"privacy" db:"privacy"`
+	Status         *string `json:"status" db:"status"`
+	FollowersCount int64   `json:"followersCount"`
+	FolloweesCount int64   `json:"followeesCount"`
+	PostsCount     int64   `json:"postsCount"`
+	ChatId         *int64  `json:"chatId"`
 }
 
 type GroupSearchResult struct {

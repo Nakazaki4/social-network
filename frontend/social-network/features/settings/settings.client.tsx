@@ -6,7 +6,7 @@ import { ProfileSettings } from './profile-settings.client';
 import { PasswordSettings } from './password-settings.client';
 import { PrivacySettings } from './privacy-settings.client';
 import { DeviceSettings } from './device-settings.client';
-import { SettingsTab, ProfileAPIResponse } from './types';
+import { SettingsTab } from './types';
 import { ProfileAPIResponse as GlobalProfileAPIResponse } from '@/libs/globalTypes';
 
 export function SettingsClient({ profile }: { profile: GlobalProfileAPIResponse }) {

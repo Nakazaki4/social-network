@@ -40,11 +40,10 @@ body {
 }
 
 #chat-portals {
-  position: fixed;
+  position: fixed; right: 20;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  width: 90%;
   bottom: 0;
   z-index: 1000;
 }

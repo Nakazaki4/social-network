@@ -1,30 +1,25 @@
 'use client';
 import styles from './styles/styles.module.css';
 import ChatCard from './chat.card.client';
-import FloatingChat from './chat.popup.client';
-import { MessageSquareIcon } from '@/components/ui/icons';
-import { useChatProviderState } from './global.chat.client';
+import { MessageSquareIcon, CloseIcon } from '@/components/ui/icons';
+import { useChatProviderState } from '../../providers/chatProvider';
 
 export function ChatSection() {
-    const { openChats,
-        setOpenChats,
+    const {
         users,
-        setUsers,
         handleOpenChat,
-        handleCloseChat,
         handleCloseAll
     } = useChatProviderState()
-
 
     return (
         <div className={styles.wrapper}>
             <div className={styles.header}>
                 <div className={styles.banner}>
                     <MessageSquareIcon />
-                    <h2>Chats</h2>
+                    <h2>Your chats</h2>
                 </div>
                 <button className={styles.closeAll} onClick={handleCloseAll}>
-                    <img src="/svg/x.svg" alt="" />
+                    <CloseIcon />
                 </button>
             </div>
             <div className={styles.scrollArea}>

@@ -2,17 +2,25 @@ package chat
 
 import (
 	"database/sql"
+	"fmt"
+
 	socket "social/pkg/app/sockets"
 	"social/pkg/db/database"
 	"social/pkg/utils"
 )
 
-func isGroupChat(chatId int64, tx *sql.Tx) (bool, error) {
+func isGroupChatMessage(chatId int64, tx *sql.Tx) (bool, error) {
 	var groupId *int64
 	err := tx.QueryRow(SELECT_CHAT_GROUP_ID, chatId).Scan(&groupId)
-	if err != nil || groupId == nil {
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return false, nil
+		}
 		utils.SQLiteErrorTarget(err, SELECT_CHAT_GROUP_ID)
 		return false, err
+	}
+	if groupId == nil {
+		return false, nil
 	}
 
 	return true, nil
@@ -55,12 +63,13 @@ func InsertMessage(c *ChatMessage) error {
 			return err
 		}
 
-		isGroup, err := isGroupChat(c.ChatId, tx)
+		isGroup, err := isGroupChatMessage(c.ChatId, tx)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "faild to get chat kind")
 			return err
 		}
 		if !isGroup {
+			fmt.Println("update unread count")
 			_, err = tx.Exec(
 				UPDATE_UNREAD_COUNT,
 				c.ChatId,
@@ -94,7 +103,8 @@ func SelectChatById(chatId, userId int64) (bool, error) {
 
 func UpdateMessageStatus(s *MarkSeen) error {
 	return database.WrapWithTransaction(func(tx *sql.Tx) error {
-		isGroup, err := isGroupChat(s.ChatId, tx)
+
+		isGroup, err := isGroupChatMessage(s.ChatId, tx)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "faild to get chat kind")
 			return err
@@ -114,12 +124,24 @@ func UpdateMessageStatus(s *MarkSeen) error {
 			utils.SQLiteErrorTarget(err, UPDATE_MESSAGE_STATUS)
 			return err
 		}
+		if s.SeenState == "read" {
+			fmt.Println("reset unread count", s.ChatId, s.SenderId)
+			_, err = tx.Exec(
+				UPDATE_RESET_UNREAD_COUNT,
+				s.ChatId,
+				s.SenderId,
+			)
+			if err != nil {
+				utils.SQLiteErrorTarget(err, UPDATE_RESET_UNREAD_COUNT)
+				return err
+			}
+		}
 		return err
 	})
 }
 
 func SelectChatMessages(userId, chatId, messageId int64, l *MessagesList) error {
-	return database.WrapWithTransaction(func(tx *sql.Tx) error {
+	err := database.WrapWithTransaction(func(tx *sql.Tx) error {
 		var count int
 		limit := 20
 		err := tx.QueryRow(SELECT_UNREAD_COUNT, userId).Scan(&count)
@@ -127,7 +149,7 @@ func SelectChatMessages(userId, chatId, messageId int64, l *MessagesList) error 
 			utils.SQLiteErrorTarget(err, SELECT_UNREAD_COUNT)
 			return err
 		}
-		_, err = tx.Exec(UPDATE_RESET_UNREAD_COUNT, userId)
+		_, err = tx.Exec(UPDATE_RESET_UNREAD_COUNT, chatId, userId)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, UPDATE_RESET_UNREAD_COUNT)
 			return err
@@ -182,26 +204,40 @@ func SelectChatMessages(userId, chatId, messageId int64, l *MessagesList) error 
 				&msg.SenderData.AboutMe,
 				&msg.SenderData.Privacy,
 			)
-			socket.WSManger.BroadcastToChat(userId, chatId, socket.Event{
-				Source: "server",
-				Type:   "chat_seen",
-				Payload: &socket.ClientMessage{
-					MarkSeen: &socket.MarkSeen{
-						MessageId: msg.MessageId,
-						ChatId:    msg.ChatId,
-						SenderId:  msg.SenderId,
-						Content:   msg.Content,
-						SenderData: socket.UserData(msg.SenderData),
-						SeenState: msg.SeenState,
-						CreatedAt: msg.CreatedAt,
-						UpdatedAt: msg.UpdatedAt,
-					},
-				},
-			})
+			if err != nil {
+				utils.SQLiteErrorTarget(err, SELECT_USER_BY_ID)
+				return err
+			}
 			l.Messages = append(l.Messages, msg)
 		}
 		return nil
 	})
+
+	if err != nil {
+		return err
+	}
+
+	// Broadcast to WebSocket AFTER transaction is committed
+	for _, msg := range l.Messages {
+		socket.WSManger.BroadcastToChat(userId, chatId, socket.Event{
+			Source: "server",
+			Type:   "chat_seen",
+			Payload: &socket.ClientMessage{
+				MarkSeen: &socket.MarkSeen{
+					MessageId:  msg.MessageId,
+					ChatId:     msg.ChatId,
+					SenderId:   msg.SenderId,
+					Content:    msg.Content,
+					SenderData: socket.UserData(msg.SenderData),
+					SeenState:  msg.SeenState,
+					CreatedAt:  msg.CreatedAt,
+					UpdatedAt:  msg.UpdatedAt,
+				},
+			},
+		})
+	}
+
+	return nil
 }
 
 func DeleteMessage(userId, chatId, messageId int64) error {

@@ -1,4 +1,3 @@
-# ---- Build Stage ----
 FROM node:20-alpine AS builder
 WORKDIR /app
 
@@ -17,14 +16,14 @@ RUN npm run build
 # ---- Production Stage ----
 FROM node:20-alpine AS runner
 
-RUN apk add --no-cache curl
+# RUN apk add --no-cache curl
 
 WORKDIR /app/socil-network
 
 # Create a non-root user for security
 RUN addgroup -S nextjs && adduser -S nextjs -G nextjs
 
-ENV NODE_ENV=production
+# ENV NODE_ENV=production
 ENV HOSTNAME="0.0.0.0"
 
 # Copy only the necessary artifacts from builder

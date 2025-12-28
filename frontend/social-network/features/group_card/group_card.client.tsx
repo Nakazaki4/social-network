@@ -27,8 +27,8 @@ export default function GroupCardClient({ groups, onJoinGroup }: GroupCardClient
     setSelectedGroupId(null);
   };
 
-  const handleComplete = (selectedUserIds: number[]) => {
-    console.log('Invited users:', selectedUserIds);
+  const handleComplete = () => {
+    // console.log('Invited users:', selectedUserIds);
     setSelectedGroupId(null);
   };
 

@@ -8,16 +8,40 @@ import (
 	"social/pkg/utils"
 )
 
-func SearchUsers(q string) ([]any, error) {
+func SearchUsers(q string, viewerID int64) ([]any, error) {
 	var query string
 	var args []interface{}
 
 	if q == "" {
-		query = `SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy FROM users u LIMIT 11`
+		query = `SELECT
+					u.id,
+					u.nickname,
+					u.first_name,
+					u.last_name,
+					u.avatar_id,
+					u.privacy,
+					f.status,
+					COALESCE(cs.followers_count, 0),
+					COALESCE(cs.followees_count, 0),
+					COALESCE(cs.posts_count, 0),
+					(SELECT c.id
+					 FROM chats c
+					 INNER JOIN chat_participants cp1 ON c.id = cp1.chat_id
+					 INNER JOIN chat_participants cp2 ON c.id = cp2.chat_id
+					 WHERE c.group_id IS NULL
+					   AND c.status = 'active'
+					   AND cp1.user_id = ?
+					   AND cp2.user_id = u.id
+					 LIMIT 1) AS chat_id
+		         FROM users u
+		         LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
+				 LEFT JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id
+		         LIMIT 11`
+		args = []interface{}{viewerID, viewerID}
 	} else {
 		searchKeyword := "%" + q + "%"
 		query = QUERY_GET_SEARCH_USER
-		args = []interface{}{searchKeyword, searchKeyword, searchKeyword, searchKeyword}
+		args = []interface{}{viewerID, viewerID, searchKeyword, searchKeyword, searchKeyword, searchKeyword}
 	}
 
 	rows, err := config.DB.Query(query, args...)
@@ -31,7 +55,9 @@ func SearchUsers(q string) ([]any, error) {
 	for rows.Next() {
 		var res UserSearchResult
 
-		err := rows.Scan(&res.ID, &res.Username, &res.Firstname, &res.Lastname, &res.AvatarId, &res.Privacy)
+		err := rows.Scan(&res.ID, &res.Username, &res.Firstname, &res.Lastname,
+			&res.AvatarId, &res.Privacy, &res.Status,
+			&res.FollowersCount, &res.FolloweesCount, &res.PostsCount, &res.ChatId)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "searchUsers (scan)")
 			return nil, err
@@ -87,6 +113,7 @@ func SearchGroups(q string, userId int64) ([]any, error) {
 		if err != nil {
 			res.MemberCount = 0 // Default to 0 if no counter exists
 		}
+
 		results = append(results, res)
 	}
 	fmt.Println("this is inside", results)

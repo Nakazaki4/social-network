@@ -2,7 +2,6 @@ package groups
 
 import (
 	"database/sql"
-	"fmt"
 	"math"
 	"strings"
 
@@ -203,7 +202,6 @@ func SelectGroupsByUserId(limit, userId int64, offset int64, l *BrowseGroupsResp
 }
 
 func SelectGroupById(groupId, userId int64, g *GetGroupResponseJson) error {
-	fmt.Println("USERID:", userId)
 	err := config.DB.QueryRow(SELECT_GROUP_BY_GROUP_ID,
 		groupId,
 	).Scan(
@@ -239,8 +237,6 @@ func SelectGroupById(groupId, userId int64, g *GetGroupResponseJson) error {
 		utils.SQLiteErrorTarget(err, SELECT_GROUP_CHAT_ID)
 		return err
 	}
-
-	fmt.Println("xxx", userId)
 
 	// Get member status for the requesting user
 	var memberStatus string

@@ -24,6 +24,8 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+      - NEXT_PRIVATE_GO_API_URL=http://social-nginx
+      - NEXT_PUBLIC_GO_API_URL=http://localhost:8080
     volumes:
       - ./logs:/app/logs
     networks:
