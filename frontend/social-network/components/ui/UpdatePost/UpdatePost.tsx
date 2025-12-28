@@ -26,7 +26,7 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
   const [content, setContent] = useState(initialContent)
   const [privacy, setPrivacy] = useState(initialPrivacy)
   const [mediaIds, setMediaIds] = useState<number[]>(initialMediaIds || [])
-  const [mediaUrls, setMediaUrls] = useState<{[key: number]: string}>({})
+  const [mediaUrls, setMediaUrls] = useState<{ [key: number]: string }>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPrivacyDropdown, setShowPrivacyDropdown] = useState(false)
   const [showAddFriends, setShowAddFriends] = useState(false)
@@ -36,7 +36,7 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
 
   useEffect(() => {
     const loadMediaUrls = async () => {
-      const urls: {[key: number]: string} = {}
+      const urls: { [key: number]: string } = {}
       for (const mediaId of mediaIds) {
         try {
           const media = await fetchMediaClient(String(mediaId))
@@ -118,7 +118,7 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
       purpose: 'post'
     }
 
-    const response = await http.post<{mediaId: number}>('/api/v1/media/upload', payload)
+    const response = await http.post<{ mediaId: number }>('/api/v1/media/upload', payload)
     return response.mediaId
   }
 
@@ -140,7 +140,7 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
         mediaIds: [...mediaIds, ...newMediaIds],
         allowedList: privacy === 'restricted' && selectedFollowers.length ? selectedFollowers : undefined
       })
-      
+
       onUpdate({
         postId,
         content: content.trim(),
@@ -236,7 +236,7 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
                 {privacyOptions.find(p => p.value === privacy)?.label}
                 <DropdownIcon />
               </button>
-
+                // todo:
               {showPrivacyDropdown && (
                 <div
                   className={styles.dropdownBackdrop}

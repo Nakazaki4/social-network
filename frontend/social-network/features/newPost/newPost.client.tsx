@@ -178,7 +178,6 @@ export function NewPostClient({ groupId }: { groupId?: number | null }) {
 
               {showPrivacyDropdown && (
                 <>
-                  {/* Backdrop */}
                   <div
                     className={styles.dropdownBackdrop}
                     onClick={() => setShowPrivacyDropdown(false)}
