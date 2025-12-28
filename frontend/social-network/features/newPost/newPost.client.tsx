@@ -1,20 +1,14 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import styles from './styles.module.css';
-import { ImageIcon, GlobeIcon, DropdownIcon, LockIcon, UsersIcon } from '@/components/ui/icons';
-import AddFriends from '@/components/ui/AddFriends/addFriends';
+import { ImageIcon } from '@/components/ui/icons';
 import { postsService } from './postsService';
 import type { PrivacyLevel } from './types';
 import { useAuth } from '@/providers/authProvider';
 import AvatarHolder from '@/components/ui/avatar_holder/avatarholder.client';
 import { useUserStats } from '@/providers/userStatsContext';
-
-export const privacyOptions = [
-  { value: 'public', label: 'Public', description: 'Anyone can see this post', icon: 'globe' },
-  { value: 'followers', label: 'Followers', description: 'Only your followers can see', icon: 'users' },
-  { value: 'private', label: 'Private', description: 'Only you can see', icon: 'lock' },
-  { value: 'restricted', label: 'Restricted', description: 'Only share with...', icon: 'users' }
-] as const;
+import { PrivacySelector } from '@/components/ui/PrivacySelector';
+import { MediaUploadButton } from '@/components/ui/MediaUploadButton';
 
 export function NewPostClient({ groupId }: { groupId?: number | null }) {
   const { user } = useAuth();
@@ -22,22 +16,16 @@ export function NewPostClient({ groupId }: { groupId?: number | null }) {
   const [content, setContent] = useState('');
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [privacy, setPrivacy] = useState<PrivacyLevel>(groupId ? 'group' : 'public');
-  const [showPrivacyDropdown, setShowPrivacyDropdown] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showAddFriends, setShowAddFriends] = useState(false);
   const [selectedFollowers, setSelectedFollowers] = useState<number[]>([]);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
   if (!isMounted || !user) return null;
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    const MAX_SIZE = 10 * 1024 * 1024; // 10MB
-
+  const handleFileSelect = (files: File[]) => {
     const validFiles = files.filter(file => {
-      if (file.size > MAX_SIZE) {
+      if (file.size > 10 * 1024 * 1024) {
         alert(`File ${file.name} is too large. Maximum size is 10MB.`);
         return false;
       }
@@ -89,11 +77,7 @@ export function NewPostClient({ groupId }: { groupId?: number | null }) {
     }
   };
 
-  const getPrivacyIcon = (icon: string) => {
-    if (icon === 'globe') return <GlobeIcon fillColor="currentColor" />;
-    if (icon === 'users') return <UsersIcon />;
-    if (icon === 'lock') return <LockIcon />;
-  };
+
 
   return (
     <form onSubmit={handleSubmit} className={styles.form}>
@@ -144,94 +128,24 @@ export function NewPostClient({ groupId }: { groupId?: number | null }) {
         )}
 
         <div className={styles.bottomPart}>
-          <button
-            type="button"
-            className={styles.uploadImageButton}
-            onClick={() => fileInputRef.current?.click()}
-            disabled={selectedFiles.length >= 10}
-            title={selectedFiles.length >= 10 ? "Maximum 10 photos allowed" : "Add photos"}
-          >
-            <ImageIcon /> Photo
-          </button>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            hidden
-            onChange={handleFileSelect}
+          <MediaUploadButton
+            onFileSelect={handleFileSelect}
+            disabled={isSubmitting}
+            currentCount={selectedFiles.length}
+            maxCount={10}
           />
 
 
           {!groupId && (
-            <div className={styles.privacyContainer}>
-              <button
-                type="button"
-                className={styles.privacyButton}
-                onClick={() => setShowPrivacyDropdown(!showPrivacyDropdown)}
-              >
-                {getPrivacyIcon(privacyOptions.find(p => p.value === privacy)?.icon || '')}
-                {privacyOptions.find(p => p.value === privacy)?.label}
-                <DropdownIcon />
-              </button>
-
-              {showPrivacyDropdown && (
-                <>
-                  {/* Backdrop */}
-                  <div
-                    className={styles.dropdownBackdrop}
-                    onClick={() => setShowPrivacyDropdown(false)}
-                  />
-
-                  <div className={styles.privacyDropdown}>
-                    {privacyOptions.map(opt => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`${styles.privacyOption} ${privacy === opt.value ? styles.active : ''}`}
-                        onClick={() => {
-                          setPrivacy(opt.value);
-                          setShowPrivacyDropdown(false);
-                          if (opt.value === 'restricted') setShowAddFriends(true);
-                        }}
-                      >
-                        <div className={styles.privacyOptionIcon}>
-                          {getPrivacyIcon(opt.icon)}
-                        </div>
-
-                        <div className={styles.privacyOptionContent}>
-                          <div className={styles.privacyOptionLabel}>{opt.label}</div>
-                          <div className={styles.privacyOptionDesc}>{opt.description}</div>
-                        </div>
-
-                        {privacy === opt.value && (
-                          <div className={styles.privacyOptionCheck}>✓</div>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
+            <PrivacySelector
+              value={privacy}
+              onChange={setPrivacy}
+              onRestrictedChange={setSelectedFollowers}
+              disabled={isSubmitting}
+            />
           )}
 
-          {/* Add friends (restricted mode) */}
-          {showAddFriends && (
-            <div className={styles.addFriendsPopup}>
-              <AddFriends
-                title="Allowed followers"
-                desc="Choose who can see"
-                componentId="0"
-                purpose="post"
-                onComplete={(ids) => {
-                  setSelectedFollowers(ids);
-                  setShowAddFriends(false);
-                }}
-                onClose={() => setShowAddFriends(false)}
-              />
-            </div>
-          )}
+
 
           {/* Action button */}
           <button

@@ -339,7 +339,7 @@
 
 .chatButton {
   position: relative;
-  background: var(--primary-purple);
+  /* background: var(--primary-purple); */
   border: none;
   cursor: pointer;
   padding: 10px;
@@ -351,7 +351,7 @@
 }
 
 .chatButton:hover {
-  background: var(--primary-purple-dark);
+  /* background: var(--primary-purple-dark); */
   transform: scale(1.05);
   box-shadow: var(--shadow-lg);
 }
@@ -373,8 +373,8 @@
   right: 0;
   width: 360px;
   height: 520px;
-  background: var(--white);
-  border-radius: var(--border-radius-xl);
+  /* background: var(--white);
+  border-radius: var(--border-radius-xl); */
   box-shadow: var(--shadow-xl);
   z-index: 2000;
   display: none;
