@@ -23,7 +23,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
-  width: 70%;
+  max-width: 100%;
   font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.2;
@@ -41,7 +41,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
-  width: 50%
+  max-width: 100%;
 }
 
 .rightPart {
@@ -183,8 +183,6 @@
   padding-top: 8px;
 }
 
-
-
 .actionButton {
   background-color: var(--primary-purple);
   color: #ffffff;
@@ -206,22 +204,6 @@
 .actionButton:disabled {
   background-color: #e0d4ed;
   cursor: not-allowed;
-}
-
-@media (max-width: 640px) {
-  .form {
-    padding: 12px;
-  }
-
-  .bottomPart {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .actionButton {
-    margin-left: 0;
-    width: 100%;
-  }
 }
 
 /* Noscript form styles */
@@ -263,4 +245,102 @@
   padding: 40px 20px;
   color: #6b7280;
   font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .form {
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .miniHandle {
+    width: 100%;
+    font-size: 1rem;
+  }
+
+  .miniName {
+    width: 100%;
+  }
+
+  .textArea {
+    font-size: 14px;
+    min-height: 100px;
+  }
+
+  .privacyBadge {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .fileItem {
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .previewImage {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .form {
+    padding: 16px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .leftPart {
+    flex-shrink: 1;
+  }
+
+  .userInfo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .bottomPart {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .actionButton {
+    margin-left: 0;
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .privacyBadge {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .form {
+    padding: 12px;
+  }
+
+  .textArea {
+    padding: 10px;
+    font-size: 14px;
+    min-height: 80px;
+  }
+
+  .actionButton {
+    font-size: 14px;
+    padding: 10px 16px;
+  }
+
+  .fileItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .previewImage {
+    align-self: center;
+  }
 }
