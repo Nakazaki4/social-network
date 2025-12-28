@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"sync"
 
 	config "social/pkg/config"
 
@@ -33,6 +34,8 @@ const (
 	ACTION_INCREMENT = "increment"
 	ACTION_DECREMENT = "decrement"
 )
+
+var DbWriteMu sync.Mutex
 
 type DBCounterSetter struct {
 	CounterName string
@@ -149,19 +152,7 @@ func InitDB() error {
 	if err != nil {
 		return err
 	}
-	config.DB.Exec("PRAGMA journal_mode=WAL;")
-	if err != nil {
-		return err
-	}
-	config.DB.Exec("PRAGMA synchronous=NORMAL;")
-	if err != nil {
-		return err
-	}
-	config.DB.Exec("PRAGMA busy_timeout = 5000;")
-	if err != nil {
-		return err
-	}
-	 
+
 	// create schema_migrations to track version controll
 	instance, err := sqlite3.WithInstance(config.DB, &sqlite3.Config{})
 	if err != nil {
@@ -182,6 +173,9 @@ func InitDB() error {
 }
 
 func WrapWithTransaction(fn func(*sql.Tx) error) error {
+	DbWriteMu.Lock()
+	defer DbWriteMu.Unlock()
+
 	var err error
 	tx, err := config.DB.Begin()
 	if err != nil {

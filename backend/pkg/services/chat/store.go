@@ -103,6 +103,7 @@ func SelectChatById(chatId, userId int64) (bool, error) {
 
 func UpdateMessageStatus(s *MarkSeen) error {
 	return database.WrapWithTransaction(func(tx *sql.Tx) error {
+
 		isGroup, err := isGroupChatMessage(s.ChatId, tx)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "faild to get chat kind")
