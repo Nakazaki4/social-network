@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"social/pkg/config"
 	errorLogger "social/pkg/utils"
 	"syscall"
 	"time"
@@ -17,8 +18,8 @@ func HandleSignals(server *http.Server) {
 	signal.Notify(signalChannel, os.Interrupt, syscall.SIGTERM, syscall.SIGINT, syscall.SIGQUIT, syscall.SIGHUP)
 
 	sig := <-signalChannel
-	fmt.Printf("\b\b\033[33mReceived signal: %s\n\033[0m", sig)
-	fmt.Println("\033[33mShutting down gracefully...\033[0m")
+	fmt.Printf("Received signal: %s\n", sig)
+	fmt.Println("Shutting down gracefully...")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -27,7 +28,8 @@ func HandleSignals(server *http.Server) {
 		log.Printf("server shutdown error: %v", err)
 	}
 	// db.CloseDB() // todo:
+	config.DB.Close()
 	errorLogger.CloseLogger()
-	println("\033[31mshutdowning... \033[0m")
-	fmt.Println("\033[32mExited cleanly.\033[31m")
+	println("shutdowning... ")
+	fmt.Println("Exited cleanly.")
 }
