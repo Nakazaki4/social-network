@@ -208,7 +208,7 @@ function UserCard({ user }: { user: types.User }) {
   return (
     <MiniProfile data={{
       userId: user.userId,
-      status: displayStatus,
+      status: user.status,
       nickname: user.nickname || '',
       firstName: user.firstName,
       lastName: user.lastName,
