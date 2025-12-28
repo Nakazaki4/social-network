@@ -57,7 +57,7 @@ export default function MiniProfile({ userId, data }: Props) {
       </div>
 
       <div className={styles.miniDivider} />
-      <MiniProfileActions data={profile} />
+      <MiniProfileActions profile={profile} />
     </aside>
   )
 }

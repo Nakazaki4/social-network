@@ -293,7 +293,7 @@ func CreateComment(comment *Comment) error {
 			comment.ID,
 			comment.PostID,
 			comment.AuthorID,
-			nil, // parent_id
+			nil,
 			comment.Content,
 			comment.CreatedAt,
 			comment.UpdatedAt,
@@ -306,17 +306,19 @@ func CreateComment(comment *Comment) error {
 			return fmt.Errorf("failed to create comment: %w", err)
 		}
 
-		err = socket.InsertNotification(socket.Notification{
-			NotificationId: utils.GenerateID(),
-			UserId:         postAuthorID,
-			Type:           "post_commented",
-			ReferenceId:     comment.PostID,
-			ReferenceType:   "post",
-			Content:        "new Comment",
-			Status:         "active",
-		}, comment.AuthorID, tx)
-		if err != nil {
-			utils.SQLiteErrorTarget(err, "failed to insert notification")
+		if postAuthorID != comment.AuthorID {
+			err = socket.InsertNotification(socket.Notification{
+				NotificationId: utils.GenerateID(),
+				UserId:         postAuthorID,
+				Type:           "post_commented",
+				ReferenceId:     comment.PostID,
+				ReferenceType:   "post",
+				Content:        "new Comment",
+				Status:         "active",
+			}, comment.AuthorID, tx)
+			if err != nil {
+				utils.SQLiteErrorTarget(err, "failed to insert notification")
+			}
 		}
 
 		// Increment post's comments_count
@@ -518,17 +520,21 @@ func CreatePostReaction(postID, userID int64, reaction string) error {
 			utils.SQLiteErrorTarget(err, "CreatePostReaction")
 			return fmt.Errorf("failed to create reaction: %w", err)
 		}
-		err = socket.InsertNotification(socket.Notification{
-			NotificationId: utils.GenerateID(),
-			UserId:         authorID,
-			Type:           "post_liked",
-			ReferenceId:     postID,
-			ReferenceType:   "post",
-			Content:        "new reaction",
-			Status:         "active",
-		}, userID, tx)
-		if err != nil {
-			utils.SQLiteErrorTarget(err, "failed to insert notification")
+
+		// Only send notification if user is not liking their own post
+		if authorID != userID {
+			err = socket.InsertNotification(socket.Notification{
+				NotificationId: utils.GenerateID(),
+				UserId:         authorID,
+				Type:           "post_liked",
+				ReferenceId:     postID,
+				ReferenceType:   "post",
+				Content:        "new reaction",
+				Status:         "active",
+			}, userID, tx)
+			if err != nil {
+				utils.SQLiteErrorTarget(err, "failed to insert notification")
+			}
 		}
 
 		// Increment post's reactions_count
@@ -578,17 +584,20 @@ func DeletePostReaction(postID, userID int64) error {
 			return sql.ErrNoRows
 		}
 
-		err = socket.InsertNotification(socket.Notification{
-			NotificationId: utils.GenerateID(),
-			UserId:         authorID,
-			Type:           "post_liked",
-			ReferenceId:     postID,
-			ReferenceType:   "post",
-			Content:        "new reaction",
-			Status:         "suspended",
-		}, userID, tx)
-		if err != nil {
-			utils.SQLiteErrorTarget(err, "failed to insert notification")
+		// Only send notification if user is not unliking their own post
+		if authorID != userID {
+			err = socket.InsertNotification(socket.Notification{
+				NotificationId: utils.GenerateID(),
+				UserId:         authorID,
+				Type:           "post_liked",
+				ReferenceId:     postID,
+				ReferenceType:   "post",
+				Content:        "new reaction",
+				Status:         "suspended",
+			}, userID, tx)
+			if err != nil {
+				utils.SQLiteErrorTarget(err, "failed to insert notification")
+			}
 		}
 
 		// Decrement post's reactions_count

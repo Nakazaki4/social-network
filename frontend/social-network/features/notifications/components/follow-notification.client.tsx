@@ -1,16 +1,30 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { NotificationProps } from './shared-types'
 import styles from './styles.module.css'
 import AvatarHolder from '@/components/ui/avatar_holder/avatarholder.client'
 import { http } from '@/libs/apiFetch'
 import { formatTimeAgo } from '@/libs/helpers'
 import { useRouter } from 'next/navigation'
+import { getMiniProfileServer } from '@/features/mini_profile'
+import { useAuth } from '@/providers/authProvider'
 
 export function FollowNotification({ notification, onMarkAsRead }: NotificationProps) {
   const [requestHandled, setRequestHandled] = useState(false)
   const [isRead, setIsRead] = useState(notification.isRead == 1)
   const router = useRouter()
+  const [profile, setProfile] = useState(null)
+  const { user } = useAuth()
+
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const profile = await getMiniProfileServer(user.userId)
+      setProfile(profile)
+      setRequestHandled(profile.status == 'accepted')
+    }
+    fetchProfile()
+  })
 
   const handleClick = () => {
     if (!isRead && onMarkAsRead) {
