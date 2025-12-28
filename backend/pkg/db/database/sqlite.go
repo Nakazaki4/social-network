@@ -149,18 +149,6 @@ func InitDB() error {
 	if err != nil {
 		return err
 	}
-	config.DB.Exec("PRAGMA journal_mode=WAL;")
-	if err != nil {
-		return err
-	}
-	config.DB.Exec("PRAGMA synchronous=NORMAL;")
-	if err != nil {
-		return err
-	}
-	config.DB.Exec("PRAGMA busy_timeout = 5000;")
-	if err != nil {
-		return err
-	}
 	 
 	// create schema_migrations to track version controll
 	instance, err := sqlite3.WithInstance(config.DB, &sqlite3.Config{})
