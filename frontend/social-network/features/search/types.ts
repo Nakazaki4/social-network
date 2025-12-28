@@ -11,6 +11,10 @@ export interface User {
   avatarId: number | null;
   privacy: PrivacyLevel;
   status: 'pending' | 'accepted' | 'declined' | null;
+  followersCount: number | 0
+  followeesCount: number | 0
+  postsCount: number | 0
+  chatId: number | null
 }
 
 // 3. Post Definition

@@ -58,6 +58,8 @@ export function Search() {
       }
     }
     loadAllData()
+    console.log("xxx", allUsers);
+    
   }, [])
 
   // Fetch data for the active tab when search query changes
@@ -85,7 +87,7 @@ export function Search() {
     const loadData = async () => {
       try {
         const searchParam = `?q=${encodeURIComponent(debouncedQuery)}`
-        
+
         if (activeTab === 'users') {
           const usersRes = await http.get<types.User[]>(`/api/v1/search${searchParam}&type=users`)
           setAllUsers(usersRes || [])
@@ -100,7 +102,7 @@ export function Search() {
         console.error('Failed to load data:', error)
       }
     }
-    
+
     loadData()
   }, [debouncedQuery, activeTab])
 
@@ -213,10 +215,13 @@ function UserCard({ user }: { user: types.User }) {
       firstName: user.firstName,
       lastName: user.lastName,
       avatarId: user.avatarId,
-      privacy: privacyLevel,
-      stats: { postsCount: 0, followersCount: 0, followingCount: 0 },
+      aboutMe: null,
+      dateOfBirth: null,
+      privacy: user.privacy,
+      stats: { postsCount: user.postsCount, followersCount: user.followersCount, followingCount: user.followeesCount },
       joinedAt: null,
-      chatId: null
+      chatId: user.chatId,
+      email: null
     }} />
   )
 }

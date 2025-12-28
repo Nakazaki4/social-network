@@ -1,17 +1,21 @@
 package search
 
 type SearchResponse struct {
-	Results []any  `json:"results"`
+	Results []any `json:"results"`
 }
 
 type UserSearchResult struct {
-	ID        int64   `json:"userId" db:"id"`
-	Username  *string `json:"nickname" db:"nickname"`
-	Firstname string  `json:"firstName" db:"first_name"`
-	Lastname  string  `json:"lastName" db:"last_name"`
-	AvatarId  *int64  `json:"avatarId" db:"avatar_id"`
-	Privacy   string  `json:"privacy" db:"privacy"`
-	Status    *string `json:"status" db:"status"`
+	ID             int64   `json:"userId" db:"id"`
+	Username       *string `json:"nickname" db:"nickname"`
+	Firstname      string  `json:"firstName" db:"first_name"`
+	Lastname       string  `json:"lastName" db:"last_name"`
+	AvatarId       *int64  `json:"avatarId" db:"avatar_id"`
+	Privacy        string  `json:"privacy" db:"privacy"`
+	Status         *string `json:"status" db:"status"`
+	FollowersCount int64   `json:"followersCount"`
+	FolloweesCount int64   `json:"followeesCount"`
+	PostsCount     int64   `json:"postsCount"`
+	ChatId         *int64  `json:"chatId"`
 }
 
 type GroupSearchResult struct {
@@ -24,19 +28,19 @@ type GroupSearchResult struct {
 }
 
 type PostSearchResult struct {
-	ID               int64   `json:"postId" db:"id"`
-	AuthorId         int64   `json:"authorId" db:"author_id"`
-	Content          string  `json:"content" db:"content"`
-	CreatedAt        string  `json:"createdAt" db:"created_at"`
-	AuthorNickname   *string `json:"authorNickname" db:"author_nickname"`
-	AuthorFirstName  string  `json:"authorFirstName" db:"author_first_name"`
-	AuthorLastName   string  `json:"authorLastName" db:"author_last_name"`
-	Privacy          string  `json:"privacy" db:"privacy"`
-	Stats            PostStats `json:"stats"`
-	IsLikedByUser    bool    `json:"isLikedByUser"`
-	MediaIds         []int64 `json:"mediaIds"`
-	GroupId          *int64  `json:"groupId" db:"group_id"`
-	UpdatedAt        string  `json:"updatedAt" db:"updated_at"`
+	ID              int64     `json:"postId" db:"id"`
+	AuthorId        int64     `json:"authorId" db:"author_id"`
+	Content         string    `json:"content" db:"content"`
+	CreatedAt       string    `json:"createdAt" db:"created_at"`
+	AuthorNickname  *string   `json:"authorNickname" db:"author_nickname"`
+	AuthorFirstName string    `json:"authorFirstName" db:"author_first_name"`
+	AuthorLastName  string    `json:"authorLastName" db:"author_last_name"`
+	Privacy         string    `json:"privacy" db:"privacy"`
+	Stats           PostStats `json:"stats"`
+	IsLikedByUser   bool      `json:"isLikedByUser"`
+	MediaIds        []int64   `json:"mediaIds"`
+	GroupId         *int64    `json:"groupId" db:"group_id"`
+	UpdatedAt       string    `json:"updatedAt" db:"updated_at"`
 }
 
 type PostStats struct {

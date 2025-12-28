@@ -10,15 +10,34 @@ func SearchUsers(q string, viewerID int64) ([]any, error) {
 	var args []interface{}
 
 	if q == "" {
-		query = `SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy, f.status
+		query = `SELECT
+					u.id,
+					u.nickname,
+					u.first_name,
+					u.last_name,
+					u.avatar_id,
+					u.privacy,
+					f.status,
+					COALESCE(cs.followers_count, 0),
+					COALESCE(cs.followees_count, 0),
+					COALESCE(cs.posts_count, 0),
+					(SELECT c.id
+					 FROM chats c
+					 INNER JOIN chat_participants cp1 ON c.id = cp1.chat_id
+					 INNER JOIN chat_participants cp2 ON c.id = cp2.chat_id
+					 WHERE c.group_id IS NULL
+					   AND cp1.user_id = ?
+					   AND cp2.user_id = u.id
+					 LIMIT 1) AS chat_id
 		         FROM users u
 		         LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
+				 LEFT JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id
 		         LIMIT 11`
-		args = []interface{}{viewerID}
+		args = []interface{}{viewerID, viewerID}
 	} else {
 		searchKeyword := "%" + q + "%"
 		query = QUERY_GET_SEARCH_USER
-		args = []interface{}{viewerID, searchKeyword, searchKeyword, searchKeyword, searchKeyword}
+		args = []interface{}{viewerID, viewerID, searchKeyword, searchKeyword, searchKeyword, searchKeyword}
 	}
 
 	rows, err := config.DB.Query(query, args...)
@@ -32,7 +51,9 @@ func SearchUsers(q string, viewerID int64) ([]any, error) {
 	for rows.Next() {
 		var res UserSearchResult
 
-		err := rows.Scan(&res.ID, &res.Username, &res.Firstname, &res.Lastname, &res.AvatarId, &res.Privacy, &res.Status)
+		err := rows.Scan(&res.ID, &res.Username, &res.Firstname, &res.Lastname,
+			&res.AvatarId, &res.Privacy, &res.Status,
+			&res.FollowersCount, &res.FolloweesCount, &res.PostsCount, &res.ChatId)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "searchUsers (scan)")
 			return nil, err
@@ -45,7 +66,7 @@ func SearchUsers(q string, viewerID int64) ([]any, error) {
 func SearchGroups(q string) ([]any, error) {
 	var query string
 	var args []interface{}
-	
+
 	if q == "" {
 		query = `SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id FROM groups g LIMIT 10`
 	} else {
@@ -53,7 +74,7 @@ func SearchGroups(q string) ([]any, error) {
 		query = QUERY_GET_SEARCH_GROUP
 		args = []interface{}{searchTerm, searchTerm}
 	}
-	
+
 	rows, err := config.DB.Query(query, args...)
 	if err != nil {
 		utils.SQLiteErrorTarget(err, query)
@@ -70,13 +91,13 @@ func SearchGroups(q string) ([]any, error) {
 			utils.SQLiteErrorTarget(err, "searchGroups (scan)")
 			return nil, err
 		}
-		
+
 		// Get member count from counters table
 		err = config.DB.QueryRow(`SELECT COALESCE(followers_count, 0) FROM counters WHERE entity_type = 'group' AND entity_id = ?`, res.ID).Scan(&res.MemberCount)
 		if err != nil {
 			res.MemberCount = 0 // Default to 0 if no counter exists
 		}
-		
+
 		results = append(results, res)
 	}
 	return results, nil
@@ -85,7 +106,7 @@ func SearchGroups(q string) ([]any, error) {
 func SearchPosts(q string, searcherID int64) ([]any, error) {
 	var query string
 	var args []interface{}
-	
+
 	if q == "" {
 		query = `
 			SELECT
@@ -130,13 +151,13 @@ func SearchPosts(q string, searcherID int64) ([]any, error) {
 	for rows.Next() {
 		var res PostSearchResult
 
-		err := rows.Scan(&res.ID, &res.AuthorId, &res.Content, &res.Privacy, &res.GroupId, 
+		err := rows.Scan(&res.ID, &res.AuthorId, &res.Content, &res.Privacy, &res.GroupId,
 			&res.CreatedAt, &res.UpdatedAt, &res.AuthorNickname, &res.AuthorFirstName, &res.AuthorLastName)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "searchPosts (scan)")
 			return nil, err
 		}
-		
+
 		// Get media IDs
 		mediaRows, err := config.DB.Query(`SELECT media_id FROM post_media WHERE post_id = ? ORDER BY ordinal`, res.ID)
 		if err == nil {
@@ -151,12 +172,12 @@ func SearchPosts(q string, searcherID int64) ([]any, error) {
 		if res.MediaIds == nil {
 			res.MediaIds = []int64{}
 		}
-		
+
 		// Set default values
 		res.Stats.ReactionCount = 0
 		res.Stats.CommentCount = 0
 		res.IsLikedByUser = false
-		
+
 		results = append(results, res)
 	}
 	return results, nil
