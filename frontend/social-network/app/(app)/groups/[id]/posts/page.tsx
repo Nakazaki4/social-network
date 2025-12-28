@@ -1,7 +1,4 @@
-import { http } from "@/libs/apiFetch";
 import { JSX } from "react";
-import { getUserId } from "@/libs/helpers";
-import { ProfileAPIResponse } from "@/libs/globalTypes";
 import { NewPost } from "@/features/newPost";
 import { postsService } from "@/features/posts";
 import { Feed } from "@/features/posts/Feed";

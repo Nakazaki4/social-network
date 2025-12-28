@@ -8,7 +8,7 @@ import { useAuth } from '@/providers/authProvider';
 import { ShowSnackbar } from '@/components/ui/snackbar/snackbar';
 
 
-export function LoginForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) {
+export function LoginForm() {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [formData, setFormData] = useState({

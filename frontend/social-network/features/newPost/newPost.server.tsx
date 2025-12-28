@@ -4,8 +4,6 @@ import styles from "./styles.module.css";
 import { NewPostClient } from "./newPost.client";
 
 export function NewPost({ groupId }: { groupId?: number | null }) {
-  //todo: const name = displayName(state)
-  const name = "test"
   
   return (
     <div className={styles.wrapper}>

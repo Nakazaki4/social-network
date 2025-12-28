@@ -202,9 +202,6 @@ export function Search() {
 }
 
 function UserCard({ user }: { user: types.User }) {
-  // Map privacy level to MiniProfile's expected format
-  const privacyLevel: 'public' | 'private' = user.privacy === 'public' ? 'public' : 'private';
-
   return (
     <MiniProfile data={{
       userId: user.userId,

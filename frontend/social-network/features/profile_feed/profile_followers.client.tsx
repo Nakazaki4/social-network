@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from "react"
-import { Follower, ProfileAPIResponse } from "@/libs/globalTypes"
+import { Follower } from "@/libs/globalTypes"
 import { getFollowers, getFollowing } from "./profile_feed.services"
 import MiniProfile from "../mini_profile"
 import styles from "./styles.module.css"

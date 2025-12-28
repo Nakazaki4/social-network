@@ -1,6 +1,6 @@
 import React from 'react';
 import styles from '@/components/ui/group-card/group-card.module.css'
-import { CalendarIcon, ProfileIcon, GroupsIcon, UserPlusIcon } from '@/components/ui/icons';
+import { CalendarIcon, GroupsIcon, UserPlusIcon } from '@/components/ui/icons';
 import AvatarHolder from '../avatar_holder/avatarholder.client';
 import { Group } from '@/features/search/types';
 

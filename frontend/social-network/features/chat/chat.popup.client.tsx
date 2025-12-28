@@ -1,6 +1,4 @@
 "use client";
-import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
 import styles from "./styles/chatpopup.module.css";
 import ChatConversation from "./chat.conversation.client";
 import { User } from "./types";
