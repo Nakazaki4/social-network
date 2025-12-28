@@ -8,15 +8,6 @@ import { http } from '@/libs/apiFetch'
 import { formatTimeAgo } from '@/libs/helpers'
 import { useRouter } from 'next/navigation'
 
-function EventCard({ title, date }: { title: string, date: string }) {
-  return (
-    <div className={styles.eventCard}>
-      <h3 className={styles.eventTitle}>{title}</h3>
-      <p>{date}</p>
-    </div>
-  )
-}
-
 export function EventNotification({ notification, onMarkAsRead }: NotificationProps) {
   const [event, setEvent] = useState<EventType>(null)
   const [isRead, setIsRead] = useState(notification.isRead == 1)
@@ -28,7 +19,9 @@ export function EventNotification({ notification, onMarkAsRead }: NotificationPr
     }
 
     try {
-      const eventResponse = await http.get<EventType>(`/api/v1/events/${notification.referenceId}`)
+      const groupIdResponse = await http.get<{ group_id: number }>(`/api/v1/events/${notification.referenceId}/group`)
+
+      const eventResponse = await http.get<EventType>(`/api/v1/groups/${groupIdResponse.group_id}/events/${notification.referenceId}`)
       setEvent(eventResponse)
     } catch (error) {
       console.error('Failed to fetch event:', error)
@@ -50,14 +43,6 @@ export function EventNotification({ notification, onMarkAsRead }: NotificationPr
     }
   }
 
-  if (!event) {
-    return (
-      <div className={styles.notifContainer}>
-        <div>Loading...</div>
-      </div>
-    )
-  }
-
   return (
     <div className={isRead ? styles.readNotif : styles.notifContainer} onClick={handleClick}>
       <div className={styles.avatar}>
@@ -67,9 +52,8 @@ export function EventNotification({ notification, onMarkAsRead }: NotificationPr
       <div className={styles.contentSection}>
         <div className={styles.contentContainer}>
           <p>
-            <span>{notification.content}</span>
+            <strong>{notification.actorName || 'Someone'}</strong> created an event: <strong>{event?.title || 'Loading...'}</strong>
           </p>
-          <EventCard title={event.title} date={event.startAt} />
           {!isRead && <div className={styles.unreadDot} />}
         </div>
 
