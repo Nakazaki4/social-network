@@ -3,15 +3,8 @@
 import { useState, useEffect, useRef } from 'react'
 import styles from './UpdatePost.module.css'
 import { http, fetchMediaClient } from '@/libs/apiFetch'
-import { GlobeIcon, DropdownIcon, LockIcon, UsersIcon, ImageIcon } from '@/components/ui/icons'
-import AddFriends from '@/components/ui/AddFriends/addFriends'
-
-const privacyOptions = [
-  { value: 'public', label: 'Public', description: 'Anyone can see this post', icon: 'globe' },
-  { value: 'followers', label: 'Followers', description: 'Only your followers can see', icon: 'users' },
-  { value: 'private', label: 'Private', description: 'Only you can see', icon: 'lock' },
-  { value: 'restricted', label: 'Restricted', description: 'Only share with...', icon: 'users' }
-] as const
+import { ImageIcon } from '@/components/ui/icons'
+import { PrivacySelector } from '@/components/ui/PrivacySelector'
 
 interface UpdatePostProps {
   postId: number
@@ -28,8 +21,6 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
   const [mediaIds, setMediaIds] = useState<number[]>(initialMediaIds || [])
   const [mediaUrls, setMediaUrls] = useState<{ [key: number]: string }>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showPrivacyDropdown, setShowPrivacyDropdown] = useState(false)
-  const [showAddFriends, setShowAddFriends] = useState(false)
   const [selectedFollowers, setSelectedFollowers] = useState<number[]>([])
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -54,11 +45,7 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
     }
   }, [mediaIds])
 
-  const getPrivacyIcon = (icon: string) => {
-    if (icon === 'globe') return <GlobeIcon fillColor="currentColor" />
-    if (icon === 'users') return <UsersIcon />
-    if (icon === 'lock') return <LockIcon />
-  }
+
 
   const removeMedia = (mediaId: number) => {
     setMediaIds(prev => prev.filter(id => id !== mediaId))
@@ -226,72 +213,15 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
               onChange={handleFileSelect}
             />
 
-            <div className={styles.privacyContainer}>
-              <button
-                type="button"
-                className={styles.privacyButton}
-                onClick={() => setShowPrivacyDropdown(!showPrivacyDropdown)}
-              >
-                {getPrivacyIcon(privacyOptions.find(p => p.value === privacy)?.icon || '')}
-                {privacyOptions.find(p => p.value === privacy)?.label}
-                <DropdownIcon />
-              </button>
-                // todo:
-              {showPrivacyDropdown && (
-                <div
-                  className={styles.dropdownBackdrop}
-                  onClick={() => setShowPrivacyDropdown(false)}
-                >
-                  <div className={styles.privacyDropdown} onClick={(e) => e.stopPropagation()}>
-                    {privacyOptions.map(opt => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`${styles.privacyOption} ${privacy === opt.value ? styles.active : ''}`}
-                        onClick={() => {
-                          setPrivacy(opt.value)
-                          setShowPrivacyDropdown(false)
-                          if (opt.value === 'restricted') setShowAddFriends(true)
-                        }}
-                      >
-                        <div className={styles.privacyOptionIcon}>
-                          {getPrivacyIcon(opt.icon)}
-                        </div>
-
-                        <div className={styles.privacyOptionContent}>
-                          <div className={styles.privacyOptionLabel}>{opt.label}</div>
-                          <div className={styles.privacyOptionDesc}>{opt.description}</div>
-                        </div>
-
-                        {privacy === opt.value && (
-                          <div className={styles.privacyOptionCheck}>✓</div>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            <PrivacySelector
+              value={privacy}
+              onChange={setPrivacy}
+              onRestrictedChange={setSelectedFollowers}
+              disabled={isSubmitting}
+            />
           </div>
 
-          {showAddFriends && (
-            <div className={styles.addFriendsModal}>
-              <div className={styles.addFriendsOverlay} onClick={() => setShowAddFriends(false)} />
-              <div className={styles.addFriendsContent}>
-                <AddFriends
-                  title="Allowed followers"
-                  desc="Choose who can see"
-                  componentId="0"
-                  purpose="post"
-                  onComplete={(ids) => {
-                    setSelectedFollowers(ids)
-                    setShowAddFriends(false)
-                  }}
-                  onClose={() => setShowAddFriends(false)}
-                />
-              </div>
-            </div>
-          )}
+
 
           <div className={styles.actions}>
             <button type="button" onClick={onClose} className={styles.cancelBtn}>

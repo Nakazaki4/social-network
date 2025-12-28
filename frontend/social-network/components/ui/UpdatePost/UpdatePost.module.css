@@ -485,8 +485,7 @@
     align-items: stretch;
   }
 
-  .uploadBtn,
-  .privacyButton {
+  .uploadBtn {
     width: 100%;
     justify-content: center;
   }
