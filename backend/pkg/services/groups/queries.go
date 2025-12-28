@@ -200,7 +200,7 @@ const (
 		UPDATE group_members
 		SET status = ?, updated_at = CURRENT_TIMESTAMP
 		WHERE group_id = ? AND user_id = ? AND status = 'pending'
-		RETURNING group_id, user_id, status, role;
+		RETURNING group_id, user_id, status;
 	`
 
 	UPDATE_GROUP_FOLLOWERS_COUNT = `
