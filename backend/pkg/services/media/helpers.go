@@ -61,6 +61,9 @@ func canGetMedia(userID, mediaID int64) bool {
 				return false
 			}
 		}
+		if authorID == userID {
+			return true
+		}
 		if privacy == "public" {
 			return true
 		}

@@ -6,6 +6,8 @@
     display: flex;
     flex-direction: column;
     padding: 32px;
+    height: 100vh;
+    overflow-y: auto;
 }
 
 .banner {
