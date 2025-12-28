@@ -3,15 +3,9 @@
 import { useState, useEffect, useRef } from 'react'
 import styles from './UpdatePost.module.css'
 import { http, fetchMediaClient } from '@/libs/apiFetch'
-import { GlobeIcon, DropdownIcon, LockIcon, UsersIcon, ImageIcon } from '@/components/ui/icons'
-import AddFriends from '@/components/ui/AddFriends/addFriends'
-
-const privacyOptions = [
-  { value: 'public', label: 'Public', description: 'Anyone can see this post', icon: 'globe' },
-  { value: 'followers', label: 'Followers', description: 'Only your followers can see', icon: 'users' },
-  { value: 'private', label: 'Private', description: 'Only you can see', icon: 'lock' },
-  { value: 'restricted', label: 'Restricted', description: 'Only share with...', icon: 'users' }
-] as const
+import { ImageIcon } from '@/components/ui/icons'
+import { PrivacySelector } from '@/components/ui/PrivacySelector'
+import { MediaUploadButton } from '@/components/ui/MediaUploadButton'
 
 interface UpdatePostProps {
   postId: number
@@ -28,8 +22,6 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
   const [mediaIds, setMediaIds] = useState<number[]>(initialMediaIds || [])
   const [mediaUrls, setMediaUrls] = useState<{ [key: number]: string }>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showPrivacyDropdown, setShowPrivacyDropdown] = useState(false)
-  const [showAddFriends, setShowAddFriends] = useState(false)
   const [selectedFollowers, setSelectedFollowers] = useState<number[]>([])
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -54,11 +46,7 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
     }
   }, [mediaIds])
 
-  const getPrivacyIcon = (icon: string) => {
-    if (icon === 'globe') return <GlobeIcon fillColor="currentColor" />
-    if (icon === 'users') return <UsersIcon />
-    if (icon === 'lock') return <LockIcon />
-  }
+
 
   const removeMedia = (mediaId: number) => {
     setMediaIds(prev => prev.filter(id => id !== mediaId))
@@ -69,24 +57,13 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
     })
   }
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || [])
-    const MAX_SIZE = 10 * 1024 * 1024; // 10MB
-
-    const validFiles = files.filter(file => {
-      if (file.size > MAX_SIZE) {
-        alert(`File ${file.name} is too large. Maximum size is 10MB.`);
-        return false;
-      }
-      return true;
-    });
-
-    const totalPhotos = mediaIds.length + selectedFiles.length + validFiles.length
+  const handleFileSelect = (files: File[]) => {
+    const totalPhotos = mediaIds.length + selectedFiles.length + files.length
 
     if (totalPhotos > 10) {
       const remaining = 10 - (mediaIds.length + selectedFiles.length)
       if (remaining > 0) {
-        setSelectedFiles(prev => [...prev, ...validFiles.slice(0, remaining)])
+        setSelectedFiles(prev => [...prev, ...files.slice(0, remaining)])
         alert(`Maximum 10 photos allowed. Added ${remaining} photo(s).`)
       } else {
         alert('Maximum 10 photos allowed.')
@@ -94,8 +71,7 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
       return
     }
 
-    setSelectedFiles(prev => [...prev, ...validFiles])
-    if (e.target) e.target.value = ''
+    setSelectedFiles(prev => [...prev, ...files])
   }
 
   const removeFile = (index: number) => {
@@ -206,92 +182,22 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
           )}
 
           <div className={styles.controls}>
-            <button
-              type="button"
-              className={styles.uploadBtn}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={mediaIds.length + selectedFiles.length >= 10}
-            >
-              <ImageIcon />
-              {mediaIds.length + selectedFiles.length > 0
-                ? `${mediaIds.length + selectedFiles.length}/10 Photos`
-                : 'Add Photos'}
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              hidden
-              onChange={handleFileSelect}
+            <MediaUploadButton
+              onFileSelect={handleFileSelect}
+              disabled={isSubmitting}
+              currentCount={mediaIds.length + selectedFiles.length}
+              maxCount={10}
             />
 
-            <div className={styles.privacyContainer}>
-              <button
-                type="button"
-                className={styles.privacyButton}
-                onClick={() => setShowPrivacyDropdown(!showPrivacyDropdown)}
-              >
-                {getPrivacyIcon(privacyOptions.find(p => p.value === privacy)?.icon || '')}
-                {privacyOptions.find(p => p.value === privacy)?.label}
-                <DropdownIcon />
-              </button>
-                // todo:
-              {showPrivacyDropdown && (
-                <div
-                  className={styles.dropdownBackdrop}
-                  onClick={() => setShowPrivacyDropdown(false)}
-                >
-                  <div className={styles.privacyDropdown} onClick={(e) => e.stopPropagation()}>
-                    {privacyOptions.map(opt => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`${styles.privacyOption} ${privacy === opt.value ? styles.active : ''}`}
-                        onClick={() => {
-                          setPrivacy(opt.value)
-                          setShowPrivacyDropdown(false)
-                          if (opt.value === 'restricted') setShowAddFriends(true)
-                        }}
-                      >
-                        <div className={styles.privacyOptionIcon}>
-                          {getPrivacyIcon(opt.icon)}
-                        </div>
-
-                        <div className={styles.privacyOptionContent}>
-                          <div className={styles.privacyOptionLabel}>{opt.label}</div>
-                          <div className={styles.privacyOptionDesc}>{opt.description}</div>
-                        </div>
-
-                        {privacy === opt.value && (
-                          <div className={styles.privacyOptionCheck}>✓</div>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            <PrivacySelector
+              value={privacy}
+              onChange={setPrivacy}
+              onRestrictedChange={setSelectedFollowers}
+              disabled={isSubmitting}
+            />
           </div>
 
-          {showAddFriends && (
-            <div className={styles.addFriendsModal}>
-              <div className={styles.addFriendsOverlay} onClick={() => setShowAddFriends(false)} />
-              <div className={styles.addFriendsContent}>
-                <AddFriends
-                  title="Allowed followers"
-                  desc="Choose who can see"
-                  componentId="0"
-                  purpose="post"
-                  onComplete={(ids) => {
-                    setSelectedFollowers(ids)
-                    setShowAddFriends(false)
-                  }}
-                  onClose={() => setShowAddFriends(false)}
-                />
-              </div>
-            </div>
-          )}
+
 
           <div className={styles.actions}>
             <button type="button" onClick={onClose} className={styles.cancelBtn}>
