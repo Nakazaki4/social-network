@@ -92,13 +92,13 @@ func SearchGroups(q string, userId int64) ([]any, error) {
 	var results []any
 	for rows.Next() {
 		var res GroupSearchResult
-
+		
 		err := rows.Scan(&res.ID, &res.Name, &res.Description, &res.AvatarId, &res.CreatorId)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "searchGroups (scan)")
 			return nil, err
 		}
-		// check the group user status
+
 		err = config.DB.QueryRow(SELECT_MEMBER_STATUS_BY_USER, res.ID, userId).Scan(&res.Status)
 		if err != nil {
 			if err == sql.ErrNoRows {

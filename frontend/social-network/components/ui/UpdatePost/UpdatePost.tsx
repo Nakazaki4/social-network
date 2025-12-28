@@ -188,13 +188,14 @@ export function UpdatePost({ postId, initialContent, initialPrivacy, initialMedi
               currentCount={mediaIds.length + selectedFiles.length}
               maxCount={10}
             />
-
-            <PrivacySelector
-              value={privacy}
-              onChange={setPrivacy}
-              onRestrictedChange={setSelectedFollowers}
-              disabled={isSubmitting}
-            />
+            {privacy !== 'group' && (
+              <PrivacySelector
+                value={privacy}
+                onChange={setPrivacy}
+                onRestrictedChange={setSelectedFollowers}
+                disabled={isSubmitting}
+              />
+            )}
           </div>
 
 

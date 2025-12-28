@@ -22,7 +22,7 @@ export default async function PostPage({ params }): Promise<JSX.Element> {
       <div>
         {posts.length === 0 ? (
           <p>
-            No posts yet. Be the first to create one! 456123
+            No posts yet. Be the first to create one! 
           </p>
         ) : (
           <Feed initialPosts={posts} />
