@@ -8,9 +8,7 @@ export default async function EventPage({ params }) {
     const events = await GroupService.getGroupEvents(groupId)
     
     return (
-        <EventPageClient 
-            events={events} 
-            groupId={groupId}
+        <EventPageClient
             groupIdString={id}
         >
             <GroupEventsCard events={events} groupId={groupId} />
