@@ -1,6 +1,6 @@
 'use client';
 
-import { SocialIcon } from '@/components/ui/icons';
+import { MessageCircleIcon, SocialIcon } from '@/components/ui/icons';
 import NavbarCenter, { NavProfile } from './navbar.client';
 import styles from './styles.module.css';
 import { Notifications } from '../notifications';
@@ -31,7 +31,7 @@ export function ChatButton() {
         type="button"
         onClick={() => setIsOpen(!isOpen)}
       >
-        💬
+       <MessageCircleIcon />
       </button>
       {isOpen && (
         <div className={`${styles.chatPopout} ${styles.open}`}>

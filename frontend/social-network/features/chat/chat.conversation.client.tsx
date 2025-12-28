@@ -9,6 +9,7 @@ import { useDebounceCbf } from "@/libs/debounce";
 import TypingIndicator from "./typing.indicator";
 import AvatarHolder from "@/components/ui/avatar_holder/avatarholder.client";
 import { CloseChatIcon, EmojiIcon, SendIcon } from "@/components/ui/icons";
+import { useRouter } from "next/navigation";
 
 interface ChatConversationProps {
     chatId: number;
@@ -17,6 +18,7 @@ interface ChatConversationProps {
 }
 
 export default function ChatConversation({ chatId, user, onClose }: ChatConversationProps) {
+    const router = useRouter();
     const emojis = [
         "😀", "😂", "😍", "🥰", "😎", "🤔", "😢", "😭", "👍", "👎", "👏", "🙏", "🔥", "❤️", "💔", "✨", "🎉", "🚀", "😡", "😴"
     ];
@@ -325,7 +327,12 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
         <div className={styles.chatContainer}>
             <div className={styles.chatHeader}>
                 <AvatarHolder avatarId={user.avatarId} size={48} />
-                <span>{`${user.firstName} ${user.lastName}`}</span>
+                <span 
+                    className={styles.userName}
+                    onClick={() => router.push(`/profile/${user.userId}`)}
+                >
+                    {`${user.firstName} ${user.lastName}`}
+                </span>
                 <button className={styles.closeBtn} onClick={onClose}>
                     <CloseChatIcon />
                 </button>
