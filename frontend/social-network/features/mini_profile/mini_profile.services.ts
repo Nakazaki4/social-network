@@ -4,7 +4,7 @@ import type { MiniProfile, ProfileAPIResponse } from '@/libs/globalTypes'
 export async function getMiniProfileServer(userId: string | number): Promise<MiniProfile | null> {
   try {
     const res = await http.get(`/api/v1/users/${encodeURIComponent(String(userId))}/profile`)
-    const profile = (res ?? null) as ProfileAPIResponse | null
+    const profile = (res ?? null) as ProfileAPIResponse | null    
 
     if (!profile) {
       return null

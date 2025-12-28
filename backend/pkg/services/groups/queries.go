@@ -94,13 +94,19 @@ const (
 	`
 
 	SELECT_EVENT_BY_ID = `
-		SELECT 
+		SELECT
 		ge.id, ge.group_id, ge.creator_id, ge.title, ge.description, ge.location, ge.start_at, ge.end_at, ge.created_at,
 		u.first_name, u.last_name
 		FROM group_events AS ge
 		JOIN users AS u
     	ON ge.creator_id = u.id
-		WHERE ge.id = ? AND ge.group_id = ? AND u.id = ?;
+		WHERE ge.id = ? AND ge.group_id = ?;
+	`
+
+	SELECT_GROUP_ID_BY_EVENT_ID = `
+		SELECT group_id
+		FROM group_events
+		WHERE id = ?;
 	`
 
 	SELECT_EVENTS_BY_GROUP_ID = `

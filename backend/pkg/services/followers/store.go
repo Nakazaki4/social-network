@@ -337,17 +337,14 @@ func suspendChatId(followerId, followedId int64) error {
 		}
 		if !public {
 			return suspendConversation(followerId, followedId)
-
 		}
 	}
 	if !follow2 {
 		public, err := isPublic(followerId)
 		if err != nil {
-
 		}
 		if !public {
 			return suspendConversation(followerId, followedId)
-
 		}
 	}
 	return nil
@@ -579,11 +576,11 @@ func acceptFollowRequest(followerId, followedId int64) error {
 			return err
 		}
 
-		n := followNotification(followerId, followedId, "accepted", "active")
-		err = socket.InsertNotification(n, followerId, tx)
-		if err != nil {
-			utils.SQLiteErrorTarget(err, "failed to insert notificationI")
-		}
+		// n := followNotification(followerId, followedId, "accepted", "active")
+		// err = socket.InsertNotification(n, followerId, tx)
+		// if err != nil {
+		// 	utils.SQLiteErrorTarget(err, "failed to insert notificationI")
+		// }
 
 		// Update followers count for the followed user
 		counter := followUnfollowUpdateCounterStruct(database.USER_ENTITY_TYPE, followedId, database.FOLLOWERS_ENTITY_NAME, "increment")
@@ -615,12 +612,12 @@ func declineFollowRequest(followerId, followedId int64) error {
 			return err
 		}
 
-		n := followNotification(followerId, followedId, "declined", "active")
+		// n := followNotification(followerId, followedId, "declined", "suspended")
 
-		err = socket.InsertNotification(n, followerId, tx)
-		if err != nil {
-			utils.SQLiteErrorTarget(err, "failed to insert notificationI")
-		}
+		// err = socket.InsertNotification(n, followerId, tx)
+		// if err != nil {
+		// 	utils.SQLiteErrorTarget(err, "failed to insert notificationI")
+		// }
 
 		return nil
 	})

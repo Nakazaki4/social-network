@@ -29,30 +29,30 @@ export function handleName(profile: MiniProfile | UserStatsState | null) {
 }
 
 export function formatMessageDate(dateStr: string): string {
-    const d = new Date(dateStr.replace(" ", "T") + "Z");
+  const d = new Date(dateStr.replace(" ", "T") + "Z");
 
-    if (isNaN(d.getTime())) {
-        console.warn("Invalid date:", dateStr);
-        return "";
-    }
+  if (isNaN(d.getTime())) {
+    console.warn("Invalid date:", dateStr);
+    return "";
+  }
 
-    const now = new Date();
+  const now = new Date();
 
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const msgDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const msgDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
-    const diffMs = today.getTime() - msgDay.getTime();
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  const diffMs = today.getTime() - msgDay.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-    const time = d.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-    });
+  const time = d.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
-    if (diffDays === 0) return time;
-    if (diffDays === 1) return `Yesterday ${time}`;
+  if (diffDays === 0) return time;
+  if (diffDays === 1) return `Yesterday ${time}`;
 
-    return d.toLocaleDateString("en-GB");
+  return d.toLocaleDateString("en-GB");
 }
 
 export const formatTimeAgo = (createdAt: string) => {
@@ -83,17 +83,17 @@ export function formattedDate(date: string | Date | null): string {
       hour12: true,
     })
     .replace(",", "");
-  }
+}
 
-  
+
 export function timeAgo(dateString: string): string {
   if (!dateString) return 'just now'
-  
+
   const now = new Date()
   const date = new Date(dateString)
-  
+
   if (isNaN(date.getTime())) return 'just now'
-  
+
   const diffMs = now.getTime() - date.getTime()
   const diffSec = Math.floor(diffMs / 1000)
   const diffMin = Math.floor(diffSec / 60)

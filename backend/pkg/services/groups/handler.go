@@ -185,3 +185,15 @@ func GetGroupEvents(w http.ResponseWriter, r *http.Request) {
 	}
 	GetEventsInfoHttp(w, response)
 }
+
+func GetEventGroupId(w http.ResponseWriter, r *http.Request) {
+	var response GetEventGroupIdResponseJson
+	eventId := utils.GetWildCardValue(w, r, "event_id")
+	err := SelectEventGroupId(eventId, &response)
+	if err != nil {
+		utils.BackendErrorTarget(err, "GetEventGroupId handler")
+		utils.IdentifySqlError(w, err)
+		return
+	}
+	utils.WriteSuccess(w, http.StatusOK, response)
+}

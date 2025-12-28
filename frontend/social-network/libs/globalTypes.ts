@@ -1,7 +1,7 @@
 
 export interface PaginationParams {
-    page?: number;
-    limit?: number;
+  page?: number;
+  limit?: number;
 }
 
 
@@ -153,16 +153,16 @@ export interface PaginationParams {
 // export type MediaType = 'image/png' | 'image/jpeg' | 'image/gif';
 
 export type PrivacyLevel = 'public' | 'followers' | 'private' | 'group' | 'restricted';
-export type FollowStatus =  'follow' | 'accepted' | 'pending' | 'declined' | null;
+export type FollowStatus = 'accepted' | 'pending' | 'declined' | null;
 
 export type MediaResponse = { mediaEncoded?: string }
 
 export interface MediaUploadResponse {
-    message: string;
-    mediaId: number;
-    mediaPath: string;
-    fileType: string;
-    uploadedAt: string;
+  message: string;
+  mediaId: number;
+  mediaPath: string;
+  fileType: string;
+  uploadedAt: string;
 }
 export interface UserId {
   Id: number;
@@ -199,7 +199,7 @@ export interface Post {
 
 export type ProfileAPIResponse = {
   userId: number
-  status: 'pending' | 'accepted' | 'declined' | 'follow' | null
+  status: 'pending' | 'accepted' | 'declined' | null
   email: string | null
   nickname: string | null
   firstName: string | null

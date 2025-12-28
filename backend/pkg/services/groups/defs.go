@@ -189,6 +189,10 @@ type EventCreatorJson struct {
 	Username string `json:"username"`
 }
 
+type GetEventGroupIdResponseJson struct {
+	GroupId int64 `json:"group_id"`
+}
+
 // /api/v1/events/:event_id/rsvp (POST)
 type RSVPRequestJson struct {
 	Option string `json:"option"`

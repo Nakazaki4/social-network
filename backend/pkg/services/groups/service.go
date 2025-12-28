@@ -2,6 +2,7 @@ package groups
 
 import (
 	"net/http"
+
 	"social/pkg/db/database"
 	"social/pkg/utils"
 )
