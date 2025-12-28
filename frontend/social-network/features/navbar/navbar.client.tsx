@@ -161,7 +161,7 @@ export default function NavbarCenter() {
         <span>Groups</span>
       </button>
 
-      <div ref={chatRef} style={{ position: 'relative' }}>
+      <div ref={chatRef} style={{ position: 'relative' }} className={styles.chatButtonWrapper}>
         <button
           onClick={() => setIsChatOpen(!isChatOpen)}
           className={`${styles.navLink} ${isChatOpen ? styles.active : ""}`}
