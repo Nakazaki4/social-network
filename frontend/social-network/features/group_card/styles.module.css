@@ -58,13 +58,15 @@
 }
 
 .groups_container {
-  max-width: 1200px;
+  max-width: 900px;
   margin: 14px auto 0;
   padding: var(--spacing-xl);
   background: var(--white);
   border-radius: var(--border-radius-lg);
-  box-shadow: var(--shadow-xl);
   font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
+  margin-top: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
 }
 
 @media (max-width: 768px) {
@@ -92,12 +94,6 @@
   transition: all var(--transition-base) ease;
   box-shadow: var(--shadow-md);
   border: 1px solid transparent;
-}
-
-.single_group_card:hover {
-  box-shadow: var(--shadow-xl);
-  transform: translateY(-2px);
-  border-color: var(--gray-200);
 }
 
 .group_header {
@@ -287,9 +283,9 @@
 }
 
 .btn_invite:hover {
-  background-color: var(--gray-50);
-  border-color: var(--primary-purple);
-  color: var(--primary-purple);
+  background: var(--gray-50);
+  box-shadow: var(--shadow-md);
+  border-color: var(--gray-400);
   transform: translateY(-1px);
 }
 
@@ -322,8 +318,8 @@
 }
 
 .btn_creat_group:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .loading {

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useRef, FormEvent } from "react";
+import { useEffect, useState, useRef, FormEvent, useLayoutEffect } from "react";
 import styles from "./styles/chat.conversation.module.css";
 import { chatService } from "@/features/chat/services/chat";
 import { ChatMessage, User } from "./types";
@@ -9,6 +9,7 @@ import { useDebounceCbf } from "@/libs/debounce";
 import TypingIndicator from "./typing.indicator";
 import AvatarHolder from "@/components/ui/avatar_holder/avatarholder.client";
 import { CloseChatIcon, EmojiIcon, SendIcon } from "@/components/ui/icons";
+import { useChatProviderState } from "@/providers/chatProvider";
 
 interface ChatConversationProps {
     chatId: number;
@@ -54,7 +55,7 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
     }, []);
 
     useEffect(() => {
-        const onUnMount = chatService.addListener((data) => {
+        const onMount = chatService.addListener((data) => {
             if (!data.payload) return
             switch (data.type) {
                 case 'chat_message':
@@ -94,46 +95,10 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
             }
         })
 
-        return onUnMount;
+        return onMount;
     }, [userData])
 
-    async function loadOlderMessages() {
-        if (loadingOld || !hasMore) return;
-        const div = scrollRef.current;
-        if (!div) return;
-        setLoadingOld(true);
-        const prevScrollHeight = div.scrollHeight;
 
-        const resp = await chatService.chatHistory(chatId, oldestMessage.messageId);
-        if (!resp.messagesList) {
-            setHasMore(false);
-            setLoadingOld(false);
-            return;
-        }
-        const list = resp.messagesList
-        setOldestMessage(list[list.length - 1])
-        setMessages(prev => {
-            const next = new Map(prev);
-            for (const msg of list) {
-                if (!next.has(msg.messageId)) {
-                    const temp = new Map<number, ChatMessage>();
-                    temp.set(msg.messageId, msg);
-                    next.forEach((v, k) => temp.set(k, v));
-                    next.clear();
-                    temp.forEach((v, k) => next.set(k, v));
-                }
-            }
-            return next;
-        });
-
-        requestAnimationFrame(() => {
-            const newScrollHeight = div.scrollHeight;
-            div.scrollTop = newScrollHeight - prevScrollHeight;
-        });
-
-
-        setLoadingOld(false);
-    }
 
     useEffect(() => {
         const div = scrollRef.current;
@@ -178,11 +143,50 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
 
     useEffect(() => {
         loadMessages();
-    }, [chatId])
+    }, [])
+
+    async function loadOlderMessages() {
+        if (loadingOld || !hasMore) return;
+        const div = scrollRef.current;
+        if (!div) return;
+        setLoadingOld(true);
+        const prevScrollHeight = div.scrollHeight;
+
+        const resp = await chatService.chatHistory(chatId, oldestMessage.messageId);
+        if (!resp.messagesList) {
+            setHasMore(false);
+            setLoadingOld(false);
+            return;
+        }
+        const list = resp.messagesList
+        setOldestMessage(list[list.length - 1])
+        setMessages(prev => {
+            const next = new Map(prev);
+            for (const msg of list) {
+                if (!next.has(msg.messageId)) {
+                    const temp = new Map<number, ChatMessage>();
+                    temp.set(msg.messageId, msg);
+                    next.forEach((v, k) => temp.set(k, v));
+                    next.clear();
+                    temp.forEach((v, k) => next.set(k, v));
+                }
+            }
+            return next;
+        });
+
+        requestAnimationFrame(() => {
+            const newScrollHeight = div.scrollHeight;
+            div.scrollTop = newScrollHeight - prevScrollHeight;
+        });
+
+
+        setLoadingOld(false);
+    }
 
     async function loadMessages() {
         try {
             const resp = await chatService.chatHistory(chatId);
+            if (!resp) return
             if (!resp.messagesList) return
             const corrected = resp.messagesList.reverse()
             const keyValuePairs: [number, ChatMessage][] = corrected.map(obj => [obj.messageId, obj]);
@@ -238,58 +242,59 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
         });
     }
 
-    const handleSubmitMessage = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        if (!input) return
-        setIsLoading(true);
-        try {
-            setUserData(JSON.parse(localStorage.getItem("social_network-user")))
-            const chatMessage = {
-                messageId: 0,
-                chatId: chatId,
-                senderId: Number(userData.userId),
-                content: input,
-                seenState: 'sent',
-                createdAt: Date.now().toString(),
-                updatedAt: Date.now().toString(),
-                senderData: null
+    const sendMessageDebounced = useDebounceCbf(
+        async (chatMessage) => {
+            try {
+                setIsLoading(true)
+                console.log(chatId, chatMessage);
+                
+                const resp = await chatService.sendChatMessage(chatMessage, chatId);
+                if (!resp) return
+                const chatMessageResponse = {
+                    messageId: resp.messageId,
+                    chatId: resp.chatId,
+                    senderId: resp.senderId,
+                    content: resp.content,
+                    seenState: resp.seenState,
+                    createdAt: resp.createdAt,
+                    updatedAt: resp.updatedAt,
+                    senderData: resp.senderData,
+                };
+
+                setLastMessage(chatMessageResponse);
+                setMessages(prev => {
+                    const next = new Map(prev);
+                    next.set(chatMessageResponse.messageId, chatMessageResponse);
+                    return next;
+                });
+                setInput("");
+            } finally {
+                setIsLoading(false);
             }
-            const resp = await chatService.sendChatMessage(chatMessage, chatId);
-            const chatMessageResponse = {
-                messageId: resp.messageId,
-                chatId: resp.chatId,
-                senderId: resp.senderId,
-                content: resp.content,
-                seenState: resp.seenState,
-                createdAt: resp.createdAt,
-                updatedAt: resp.updatedAt,
-                senderData: resp.senderData,
-            };
-            setLastMessage(chatMessageResponse)
-            setMessages(prev => {
-                const next = new Map(prev);
-                next.set(chatMessageResponse.messageId, chatMessageResponse);
-                return next;
-            })
-            setInput("");
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    scrollRef.current.scrollTop = scrollRef.current.scrollHeight; // scoll down after submiting a msg
-                })
-            })
-        } catch (error) {
-            console.error("Failed to send message:", error);
-        } finally {
-            setIsLoading(false);
-        }
+        },
+        300
+    );
+
+    const handleSubmitMessage = async () => {
+        if (!input || isLoading) return;
+        const chatMessage = {
+            messageId: 0,
+            chatId,
+            senderId: Number(userData.userId),
+            content: input,
+            seenState: "sent",
+            createdAt: Date.now().toString(),
+            updatedAt: Date.now().toString(),
+            senderData: null
+        };
+
+        sendMessageDebounced(chatMessage);
     };
 
-    const handleSubmitDebounced = useDebounceCbf(handleSubmitMessage, 200)
-
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        handleSubmitDebounced(e);
-    }
+        handleSubmitMessage();
+    };
 
     const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
         setInput(e.target.value);
@@ -305,6 +310,17 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
             }
         })
     };
+
+    useLayoutEffect(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        if (lastMessage?.senderId != userData?.userId) return
+
+        el.scrollTo({
+            top: el.scrollHeight,
+            behavior: "smooth",
+        });
+    }, [lastMessage]);
 
     return (
         <div className={styles.chatContainer}>

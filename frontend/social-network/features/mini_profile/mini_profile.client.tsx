@@ -6,7 +6,7 @@ import { http } from '@/libs/apiFetch'
 import { FollowApiResponse } from './types'
 import { useUserStats } from '@/providers/userStatsContext'
 import { MiniProfile } from '@/libs/globalTypes'
-import { useChatProviderState } from '../chat/global.chat.client'
+import { useChatProviderState } from '../../providers/chatProvider'
 
 export function MiniProfileActions({ data }: { data: MiniProfile }) {
   const { openChats,

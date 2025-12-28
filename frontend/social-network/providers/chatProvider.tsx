@@ -1,7 +1,8 @@
 'use client';
-import { useState, useEffect, createContext, useContext, useMemo } from 'react';
-import { User } from './types';
-import { chatService } from './services/chat';
+import { useState, useEffect, createContext, useContext, useMemo, useRef } from 'react';
+import { User } from '../features/chat/types';
+import { chatService } from '../features/chat/services/chat';
+import { useUserStats } from './userStatsContext';
 
 type ChatProviderState = {
     openChats: Map<number, User>;
@@ -18,11 +19,20 @@ const ChatContext = createContext<ChatProviderState | null>(null);
 export function ChatProvider({ children }: { children: React.ReactNode }) {
     const [openChats, setOpenChats] = useState<Map<number, User>>(new Map());
     const [users, setUsers] = useState<User[]>([]);
+    const openChatsRef = useRef(openChats);
 
     useEffect(() => {
-    }, [openChats, users])
+        openChatsRef.current = openChats;
+    }, [openChats]);
 
     const handleOpenChat = (chatId: number, users: User) => {
+        setUsers(prev =>
+            prev.map(u =>
+                u.userId === users.userId
+                    ? { ...u, unreadCount: 0 }
+                    : u
+            )
+        );
         setOpenChats(prev => {
             const next = new Map(prev);
             next.set(chatId, users);
@@ -48,11 +58,24 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         setOpenChats(new Map());
     };
 
-    useEffect(() => {
+    const { state, dispatch } = useUserStats();
 
-        const onUnMount = chatService.addListener((data) => {
+    useEffect(() => {
+        const onMount = chatService.addListener((data) => {
             // console.log("received from sharedworker:", data.type, data);
             switch (data.type) {
+                case 'chat_message': {
+                    if (data.payload.chatMessage.senderId != state.userId && !openChatsRef.current.has(data.payload.chatMessage.chatId)) {
+                        setUsers(prev =>
+                            prev?.map(u =>
+                                u.userId === data.payload.chatMessage.senderId
+                                    ? { ...u, unreadCount: (u.unreadCount || 0) + 1 }
+                                    : u
+                            )
+                        );
+                    }
+                    break;
+                }
                 case 'online_status': {
                     const onlineUsers = data.payload.onlineStatus.onlineUsers;
                     setUsers(onlineUsers);
@@ -95,7 +118,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
             }
         })
         chatService.sendToWorker({ source: 'client', type: 'online_status', payload: null });
-        return onUnMount;
+
+        return onMount;
     }, []);
 
     const value = useMemo(() => ({
