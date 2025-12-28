@@ -78,12 +78,13 @@ const (
 	`
 
 	SELECT_BROWSE_OTHER_GROUPS_BY_USER = `
-		SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id, g.created_at ,  COALESCE(gm.status, 'no_status') AS status
+		SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id, g.created_at,  COALESCE(gm.status, 'no_status') as status
 		FROM groups g
 		LEFT JOIN group_members gm
-  			ON gm.group_id = g.id
-  			AND gm.user_id = ?
-  			AND gm.status != 'accepted'
+    	ON gm.group_id = g.id
+    	AND gm.user_id = ?  
+		WHERE gm.user_id IS NULL 
+   		OR gm.status != 'accepted'
 		ORDER BY g.created_at DESC
 		LIMIT ? OFFSET ?
 	`
