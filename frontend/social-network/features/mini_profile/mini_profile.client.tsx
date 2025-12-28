@@ -8,14 +8,7 @@ import { useUserStats } from '@/providers/userStatsContext'
 import { MiniProfile } from '@/libs/globalTypes'
 import { useChatProviderState } from '../chat/global.chat.client'
 
-
-type Props = {
-  data?: MiniProfile
-}
-
-
-
-export function MiniProfileActions({ data }: Props) {
+export function MiniProfileActions({ data }: { data: MiniProfile }) {
   const { openChats,
     setOpenChats,
     users,
@@ -29,6 +22,8 @@ export function MiniProfileActions({ data }: Props) {
   const isCurrentUser = state.userId != null && data?.userId != null && state.userId === data.userId;
   const [status, setStatus] = useState<string | null>(data?.status ?? null)
   const [followersCount, setFollowersCount] = useState(data?.stats?.followersCount ?? 0)
+  const [followingCount, setFollowingCount] = useState(data?.stats?.followingCount ?? 0)
+  const [postsCount, setPostsCount] = useState(data?.stats?.postsCount ?? 0)
   const [chatId, setChatId] = useState<number | null>(
     data?.chatId ?? null
   )
@@ -76,12 +71,6 @@ export function MiniProfileActions({ data }: Props) {
         }
       }
 
-      // if (newStatus === 'accepted') {
-      //   setFollowersCount(followersCount + 1)
-      //   dispatch({ type: 'INCREMENT_FOLLOWING' });
-      // }
-
-      // setStatus(null)
     } catch (err) {
       console.error('unfollow error', err)
     } finally {
@@ -91,7 +80,6 @@ export function MiniProfileActions({ data }: Props) {
 
   function onMessage() {
     if (!chatId) return
-    // window.location.href = `/chat/${chatId}`
     const user = {
       chatId: data.chatId,
       role: "member",
@@ -111,30 +99,24 @@ export function MiniProfileActions({ data }: Props) {
 
   if (!data) return null
 
-  const displayStats = {
-    postsCount: isCurrentUser ? state.postsCount : data?.stats?.postsCount ?? 0,
-    followersCount: isCurrentUser ? state.followersCount : followersCount,
-    followingCount: isCurrentUser ? state.followingCount : data?.stats?.followingCount ?? 0,
-  };
-
   return (
     <>
       <div className={styles.miniStatsLarge}>
         <div className={styles.miniStat}>
           <div className={styles.miniStatValue}>
-            {displayStats.postsCount}
+            {postsCount}
           </div>
           <div className={styles.miniStatLabel}>posts</div>
         </div>
 
         <div className={styles.miniStat}>
-          <div className={styles.miniStatValue}>{displayStats.followersCount}</div>
+          <div className={styles.miniStatValue}>{followersCount}</div>
           <div className={styles.miniStatLabel}>followers</div>
         </div>
 
         <div className={styles.miniStat}>
           <div className={styles.miniStatValue}>
-            {displayStats.followingCount}
+            {followingCount}
           </div>
           <div className={styles.miniStatLabel}>following</div>
         </div>
@@ -148,25 +130,10 @@ export function MiniProfileActions({ data }: Props) {
           View Profile
         </a>
         <div className={styles.actionIcons}>
-          {chatId != null && !isCurrentUser ? (
-            <button
-              type="button"
-              className={styles.iconBtn}
-              aria-label="Message"
-              onClick={onMessage}
-              disabled={!chatId}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden
-              >
-                <path
-                  d="M21 15a2 2 0 01-2 2H8l-5 4V5a2 2 0 012-2h14a2 2 0 012 2v10z"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
+          {!isCurrentUser && status === 'accepted' ? (
+            <button type="button" className={styles.iconBtn} aria-label="Message" onClick={onMessage}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M21 15a2 2 0 01-2 2H8l-5 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="currentColor" strokeWidth="1.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />

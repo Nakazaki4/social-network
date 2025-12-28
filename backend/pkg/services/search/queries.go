@@ -2,9 +2,11 @@ package search
 
 const (
 	QUERY_GET_SEARCH_USER = `
-		SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy, f.status
+		SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy, f.status,
+		       cs.followers_count, cs.followees_count, cs.posts_count
 		FROM users u
 		LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
+		JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id
 		WHERE u.nickname LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR (u.first_name || ' ' || u.last_name) LIKE ?
 		LIMIT 10;
 	`
