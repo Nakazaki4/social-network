@@ -10,6 +10,7 @@ export interface User {
   lastName: string;
   avatarId: number | null;
   privacy: PrivacyLevel;
+  status: 'pending' | 'accepted' | 'declined' | null;
 }
 
 // 3. Post Definition

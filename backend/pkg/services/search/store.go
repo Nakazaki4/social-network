@@ -5,18 +5,22 @@ import (
 	"social/pkg/utils"
 )
 
-func SearchUsers(q string) ([]any, error) {
+func SearchUsers(q string, viewerID int64) ([]any, error) {
 	var query string
 	var args []interface{}
-	
+
 	if q == "" {
-		query = `SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy FROM users u LIMIT 11`
+		query = `SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy, f.status
+		         FROM users u
+		         LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
+		         LIMIT 11`
+		args = []interface{}{viewerID}
 	} else {
 		searchKeyword := "%" + q + "%"
 		query = QUERY_GET_SEARCH_USER
-		args = []interface{}{searchKeyword, searchKeyword, searchKeyword, searchKeyword}
+		args = []interface{}{viewerID, searchKeyword, searchKeyword, searchKeyword, searchKeyword}
 	}
-	
+
 	rows, err := config.DB.Query(query, args...)
 	if err != nil {
 		utils.SQLiteErrorTarget(err, query)
@@ -28,7 +32,7 @@ func SearchUsers(q string) ([]any, error) {
 	for rows.Next() {
 		var res UserSearchResult
 
-		err := rows.Scan(&res.ID, &res.Username, &res.Firstname, &res.Lastname, &res.AvatarId, &res.Privacy)
+		err := rows.Scan(&res.ID, &res.Username, &res.Firstname, &res.Lastname, &res.AvatarId, &res.Privacy, &res.Status)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "searchUsers (scan)")
 			return nil, err

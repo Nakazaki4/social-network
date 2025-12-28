@@ -11,6 +11,7 @@ type UserSearchResult struct {
 	Lastname  string  `json:"lastName" db:"last_name"`
 	AvatarId  *int64  `json:"avatarId" db:"avatar_id"`
 	Privacy   string  `json:"privacy" db:"privacy"`
+	Status    *string `json:"status" db:"status"`
 }
 
 type GroupSearchResult struct {
