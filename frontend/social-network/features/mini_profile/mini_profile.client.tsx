@@ -106,7 +106,7 @@ export function MiniProfileActions({ data }: Props) {
       avatarId: data.avatarId,
       online: true,
     }
-    handleOpenChat(user.chatId, user);
+    handleOpenChat(chatId, user);
   }
 
   if (!data) return null

@@ -9,7 +9,6 @@ import { useDebounceCbf } from "@/libs/debounce";
 import TypingIndicator from "./typing.indicator";
 import AvatarHolder from "@/components/ui/avatar_holder/avatarholder.client";
 import { CloseChatIcon, EmojiIcon, SendIcon } from "@/components/ui/icons";
-import { useChatProviderState } from "@/providers/chatProvider";
 
 interface ChatConversationProps {
     chatId: number;
@@ -142,6 +141,7 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
 
 
     useEffect(() => {
+        // console.log("loading messages for chat", user.chatId)
         loadMessages();
     }, [])
 
@@ -186,8 +186,7 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
     async function loadMessages() {
         try {
             const resp = await chatService.chatHistory(chatId);
-            if (!resp) return
-            if (!resp.messagesList) return
+            if (!resp || !resp?.messagesList) return;
             const corrected = resp.messagesList.reverse()
             const keyValuePairs: [number, ChatMessage][] = corrected.map(obj => [obj.messageId, obj]);
             const history: Map<number, ChatMessage> = new Map<number, ChatMessage>(keyValuePairs);

@@ -129,7 +129,7 @@ func SelectUserRememberMe(session string) (*RememberMeSqlRow, error) {
 	)
 
 	if err != nil {
-		utils.SQLiteErrorTarget(err, SELECT_REMEMBER_ME_BY_SELECTOR)
+		// utils.SQLiteErrorTarget(err, SELECT_REMEMBER_ME_BY_SELECTOR)
 		return &r, err
 	}
 
