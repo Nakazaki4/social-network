@@ -5,14 +5,13 @@ import (
 	"fmt"
 
 	socket "social/pkg/app/sockets"
-	"social/pkg/config"
 	"social/pkg/db/database"
 	"social/pkg/utils"
 )
 
-func isGroupChatMessage(chatId int64) (bool, error) {
+func isGroupChatMessage(chatId int64, tx *sql.Tx) (bool, error) {
 	var groupId *int64
-	err := config.DB.QueryRow(SELECT_CHAT_GROUP_ID, chatId).Scan(&groupId)
+	err := tx.QueryRow(SELECT_CHAT_GROUP_ID, chatId).Scan(&groupId)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return false, nil
@@ -28,60 +27,61 @@ func isGroupChatMessage(chatId int64) (bool, error) {
 }
 
 func InsertMessage(c *ChatMessage) error {
-
-	c.SeenState = "sent"
-	if socket.WSManger.ChatOnlineUsers(c.ChatId) > 1 {
-		c.SeenState = "delivered"
-		_, err := config.DB.Exec(
-			UPDATE_MESSAGE_STATUS,
+	return database.WrapWithTransaction(func(tx *sql.Tx) error {
+		c.SeenState = "sent"
+		if socket.WSManger.ChatOnlineUsers(c.ChatId) > 1 {
+			c.SeenState = "delivered"
+			_, err := tx.Exec(
+				UPDATE_MESSAGE_STATUS,
+				c.SeenState,
+				c.MessageId,
+				c.ChatId,
+				c.SenderId,
+			)
+			if err != nil {
+				utils.SQLiteErrorTarget(err, UPDATE_MESSAGE_STATUS)
+				return err
+			}
+		}
+		err := tx.QueryRow(INSERT_MESSAGE,
+			utils.GenerateID(),
+			c.ChatId,
+			c.SenderId,
+			c.Content,
 			c.SeenState,
-			c.MessageId,
-			c.ChatId,
-			c.SenderId,
+		).Scan(
+			&c.MessageId,
+			&c.ChatId,
+			&c.SenderId,
+			&c.Content,
+			&c.SeenState,
+			&c.CreatedAt,
+			&c.UpdatedAt,
 		)
 		if err != nil {
-			utils.SQLiteErrorTarget(err, UPDATE_MESSAGE_STATUS)
+			utils.SQLiteErrorTarget(err, INSERT_MESSAGE)
 			return err
 		}
-	}
-	err := config.DB.QueryRow(INSERT_MESSAGE,
-		utils.GenerateID(),
-		c.ChatId,
-		c.SenderId,
-		c.Content,
-		c.SeenState,
-	).Scan(
-		&c.MessageId,
-		&c.ChatId,
-		&c.SenderId,
-		&c.Content,
-		&c.SeenState,
-		&c.CreatedAt,
-		&c.UpdatedAt,
-	)
-	if err != nil {
-		utils.SQLiteErrorTarget(err, INSERT_MESSAGE)
-		return err
-	}
 
-	isGroup, err := isGroupChatMessage(c.ChatId)
-	if err != nil {
-		utils.SQLiteErrorTarget(err, "faild to get chat kind")
-		return err
-	}
-	if !isGroup {
-		fmt.Println("update unread count")
-		_, err = config.DB.Exec(
-			UPDATE_UNREAD_COUNT,
-			c.ChatId,
-			c.SenderId,
-		)
+		isGroup, err := isGroupChatMessage(c.ChatId, tx)
 		if err != nil {
-			utils.SQLiteErrorTarget(err, UPDATE_UNREAD_COUNT)
+			utils.SQLiteErrorTarget(err, "faild to get chat kind")
 			return err
 		}
-	}
-	return nil
+		if !isGroup {
+			fmt.Println("update unread count")
+			_, err = tx.Exec(
+				UPDATE_UNREAD_COUNT,
+				c.ChatId,
+				c.SenderId,
+			)
+			if err != nil {
+				utils.SQLiteErrorTarget(err, UPDATE_UNREAD_COUNT)
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 func SelectChatById(chatId, userId int64) (bool, error) {
@@ -102,41 +102,42 @@ func SelectChatById(chatId, userId int64) (bool, error) {
 }
 
 func UpdateMessageStatus(s *MarkSeen) error {
+	return database.WrapWithTransaction(func(tx *sql.Tx) error {
 
-	isGroup, err := isGroupChatMessage(s.ChatId)
-	if err != nil {
-		utils.SQLiteErrorTarget(err, "faild to get chat kind")
-		return err
-	}
-	s.SeenState = "read"
-	if isGroup {
-		s.SeenState = "delivered"
-	}
-	_, err = config.DB.Exec(
-		UPDATE_MESSAGE_STATUS,
-		s.SeenState,
-		s.MessageId,
-		s.ChatId,
-		s.SenderId,
-	)
-	if err != nil {
-		utils.SQLiteErrorTarget(err, UPDATE_MESSAGE_STATUS)
-		return err
-	}
-	if s.SeenState == "read" {
-		fmt.Println("reset unread count", s.ChatId, s.SenderId)
-		_, err = config.DB.Exec(
-			UPDATE_RESET_UNREAD_COUNT,
+		isGroup, err := isGroupChatMessage(s.ChatId, tx)
+		if err != nil {
+			utils.SQLiteErrorTarget(err, "faild to get chat kind")
+			return err
+		}
+		s.SeenState = "read"
+		if isGroup {
+			s.SeenState = "delivered"
+		}
+		_, err = tx.Exec(
+			UPDATE_MESSAGE_STATUS,
+			s.SeenState,
+			s.MessageId,
 			s.ChatId,
 			s.SenderId,
 		)
 		if err != nil {
-			utils.SQLiteErrorTarget(err, UPDATE_RESET_UNREAD_COUNT)
+			utils.SQLiteErrorTarget(err, UPDATE_MESSAGE_STATUS)
 			return err
 		}
-	}
-	return err
-
+		if s.SeenState == "read" {
+			fmt.Println("reset unread count", s.ChatId, s.SenderId)
+			_, err = tx.Exec(
+				UPDATE_RESET_UNREAD_COUNT,
+				s.ChatId,
+				s.SenderId,
+			)
+			if err != nil {
+				utils.SQLiteErrorTarget(err, UPDATE_RESET_UNREAD_COUNT)
+				return err
+			}
+		}
+		return err
+	})
 }
 
 func SelectChatMessages(userId, chatId, messageId int64, l *MessagesList) error {
