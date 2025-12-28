@@ -1,7 +1,7 @@
 package search
 
 type SearchResponse struct {
-	Results []any  `json:"results"`
+	Results []any `json:"results"`
 }
 
 type UserSearchResult struct {
@@ -15,6 +15,7 @@ type UserSearchResult struct {
 
 type GroupSearchResult struct {
 	ID          int64   `json:"groupId" db:"id"`
+	Status      string  `json:"status"`
 	Name        string  `json:"title" db:"title"`
 	Description *string `json:"description,omitempty" db:"description"`
 	AvatarId    *int64  `json:"avatarId,omitempty" db:"avatar_id"`
@@ -23,19 +24,19 @@ type GroupSearchResult struct {
 }
 
 type PostSearchResult struct {
-	ID               int64   `json:"postId" db:"id"`
-	AuthorId         int64   `json:"authorId" db:"author_id"`
-	Content          string  `json:"content" db:"content"`
-	CreatedAt        string  `json:"createdAt" db:"created_at"`
-	AuthorNickname   *string `json:"authorNickname" db:"author_nickname"`
-	AuthorFirstName  string  `json:"authorFirstName" db:"author_first_name"`
-	AuthorLastName   string  `json:"authorLastName" db:"author_last_name"`
-	Privacy          string  `json:"privacy" db:"privacy"`
-	Stats            PostStats `json:"stats"`
-	IsLikedByUser    bool    `json:"isLikedByUser"`
-	MediaIds         []int64 `json:"mediaIds"`
-	GroupId          *int64  `json:"groupId" db:"group_id"`
-	UpdatedAt        string  `json:"updatedAt" db:"updated_at"`
+	ID              int64     `json:"postId" db:"id"`
+	AuthorId        int64     `json:"authorId" db:"author_id"`
+	Content         string    `json:"content" db:"content"`
+	CreatedAt       string    `json:"createdAt" db:"created_at"`
+	AuthorNickname  *string   `json:"authorNickname" db:"author_nickname"`
+	AuthorFirstName string    `json:"authorFirstName" db:"author_first_name"`
+	AuthorLastName  string    `json:"authorLastName" db:"author_last_name"`
+	Privacy         string    `json:"privacy" db:"privacy"`
+	Stats           PostStats `json:"stats"`
+	IsLikedByUser   bool      `json:"isLikedByUser"`
+	MediaIds        []int64   `json:"mediaIds"`
+	GroupId         *int64    `json:"groupId" db:"group_id"`
+	UpdatedAt       string    `json:"updatedAt" db:"updated_at"`
 }
 
 type PostStats struct {

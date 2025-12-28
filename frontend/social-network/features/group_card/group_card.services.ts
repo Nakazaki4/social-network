@@ -1,6 +1,8 @@
 import { http } from "@/libs/apiFetch"
 import { Group, GroupsResponse, CreateGroupPayload, JoinGroupResponse , GroupEventsResponse , Event , MediaUploadResponse } from "./types"
 
+
+
 export const GroupService = {
 
 
@@ -29,7 +31,7 @@ async getGroups(limit = 10, lastItemId?: number): Promise<Group[]> {
       })
     );
 
-    console.log('groups with events: ', groupsWithEvent);
+   console.log('groups with events response: ', response);
 
     return groupsWithEvent; 
   } catch (error) {
@@ -45,14 +47,14 @@ async getMyGroups(limit = 10, offset?: number): Promise<Group[]> {
     params.set("limit", String(limit));
     if (offset) params.set("offset", String(offset));
     const response = await http.get<GroupsResponse>(`/api/v1/my_groups/?${params.toString()}`);
-    if (!response?.groups) return [];
+    if (!response?.groups) return [];    
     const groupsWithEvent = await Promise.all(
       response.groups.map(async (grp) => {
         const events = await this.getGroupEvents(grp.groupId);
         return { ...grp, events };
       })
     );
-
+    //console.log("groupsWithEvent",groupsWithEvent)
     return groupsWithEvent; 
   } catch (error) {
     console.error("Failed to fetch groups:", error);
@@ -75,7 +77,7 @@ async getOthersGroups(limit = 10, offset?: number): Promise<Group[]> {
         return { ...grp};
       })
     );
-
+      console.log("groupsWithEvent",groupsWithEvent)
     return groupsWithEvent; 
   } catch (error) {
     console.error("Failed to fetch groups:", error);

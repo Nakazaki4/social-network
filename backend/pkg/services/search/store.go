@@ -1,6 +1,9 @@
 package search
 
 import (
+	"database/sql"
+	"fmt"
+
 	"social/pkg/config"
 	"social/pkg/utils"
 )
@@ -8,7 +11,7 @@ import (
 func SearchUsers(q string) ([]any, error) {
 	var query string
 	var args []interface{}
-	
+
 	if q == "" {
 		query = `SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy FROM users u LIMIT 11`
 	} else {
@@ -16,7 +19,7 @@ func SearchUsers(q string) ([]any, error) {
 		query = QUERY_GET_SEARCH_USER
 		args = []interface{}{searchKeyword, searchKeyword, searchKeyword, searchKeyword}
 	}
-	
+
 	rows, err := config.DB.Query(query, args...)
 	if err != nil {
 		utils.SQLiteErrorTarget(err, query)
@@ -38,18 +41,21 @@ func SearchUsers(q string) ([]any, error) {
 	return results, nil
 }
 
-func SearchGroups(q string) ([]any, error) {
+func SearchGroups(q string, userId int64) ([]any, error) {
 	var query string
 	var args []interface{}
-	
+
 	if q == "" {
-		query = `SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id FROM groups g LIMIT 10`
+		query = `SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id
+             FROM groups g
+             LIMIT 10;`
+		args = []interface{}{userId}
 	} else {
 		searchTerm := "%" + q + "%"
 		query = QUERY_GET_SEARCH_GROUP
-		args = []interface{}{searchTerm, searchTerm}
+		args = []interface{}{searchTerm, searchTerm, userId}
 	}
-	
+
 	rows, err := config.DB.Query(query, args...)
 	if err != nil {
 		utils.SQLiteErrorTarget(err, query)
@@ -66,22 +72,31 @@ func SearchGroups(q string) ([]any, error) {
 			utils.SQLiteErrorTarget(err, "searchGroups (scan)")
 			return nil, err
 		}
-		
+		// check the group user status
+		err = config.DB.QueryRow(SELECT_MEMBER_STATUS_BY_USER, res.ID, userId).Scan(&res.Status)
+		if err != nil {
+			if err == sql.ErrNoRows {
+				res.Status = "no_status"
+			} else {
+				utils.SQLiteErrorTarget(err, "searchGroups (scan)")
+				return nil, err
+			}
+		}
 		// Get member count from counters table
 		err = config.DB.QueryRow(`SELECT COALESCE(followers_count, 0) FROM counters WHERE entity_type = 'group' AND entity_id = ?`, res.ID).Scan(&res.MemberCount)
 		if err != nil {
 			res.MemberCount = 0 // Default to 0 if no counter exists
 		}
-		
 		results = append(results, res)
 	}
+	fmt.Println("this is inside", results)
 	return results, nil
 }
 
 func SearchPosts(q string, searcherID int64) ([]any, error) {
 	var query string
 	var args []interface{}
-	
+
 	if q == "" {
 		query = `
 			SELECT
@@ -126,13 +141,13 @@ func SearchPosts(q string, searcherID int64) ([]any, error) {
 	for rows.Next() {
 		var res PostSearchResult
 
-		err := rows.Scan(&res.ID, &res.AuthorId, &res.Content, &res.Privacy, &res.GroupId, 
+		err := rows.Scan(&res.ID, &res.AuthorId, &res.Content, &res.Privacy, &res.GroupId,
 			&res.CreatedAt, &res.UpdatedAt, &res.AuthorNickname, &res.AuthorFirstName, &res.AuthorLastName)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "searchPosts (scan)")
 			return nil, err
 		}
-		
+
 		// Get media IDs
 		mediaRows, err := config.DB.Query(`SELECT media_id FROM post_media WHERE post_id = ? ORDER BY ordinal`, res.ID)
 		if err == nil {
@@ -147,12 +162,12 @@ func SearchPosts(q string, searcherID int64) ([]any, error) {
 		if res.MediaIds == nil {
 			res.MediaIds = []int64{}
 		}
-		
+
 		// Set default values
 		res.Stats.ReactionCount = 0
 		res.Stats.CommentCount = 0
 		res.IsLikedByUser = false
-		
+
 		results = append(results, res)
 	}
 	return results, nil

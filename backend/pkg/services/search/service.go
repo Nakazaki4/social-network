@@ -8,7 +8,7 @@ func GetSearchResults(userID int64, q, searchType string) ([]any, error) {
 	case "users":
 		results, err = SearchUsers(q)
 	case "groups":
-		results, err = SearchGroups(q)
+		results, err = SearchGroups(q, userID)
 	case "posts":
 		results, err = SearchPosts(q, userID)
 	}

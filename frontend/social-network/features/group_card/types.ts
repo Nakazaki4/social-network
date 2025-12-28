@@ -28,6 +28,7 @@ export type Group = {
   createdAt: string;
   status: 'declined' | 'accepted' | 'pending'; // membership status
   events: Event[];
+  ismember: boolean | null
 };
 
 export type GroupsResponse = {

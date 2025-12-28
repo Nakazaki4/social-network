@@ -24,6 +24,5 @@ func HandleSearch(w http.ResponseWriter, r *http.Request) {
 		utils.InternalServerError(w)
 		return
 	}
-
 	utils.WriteSuccess(w, http.StatusOK, results)
 }

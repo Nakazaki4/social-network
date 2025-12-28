@@ -49,15 +49,26 @@ const (
 		SELECT followers_count FROM counters WHERE entity_type = ? AND entity_id = ?
 	`
 
+	// SELECT_BROWSE_GROUPS = `
+	// 	SELECT id, title, description, avatar_id, creator_id, created_at
+	// 	FROM groups
+	// 	WHERE id < ?
+	// 	ORDER BY created_at DESC
+	// 	LIMIT ?
+	// `
+
 	SELECT_BROWSE_GROUPS = `
-		SELECT id, title, description, avatar_id, creator_id, created_at
-		FROM groups
+		SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id,  g.created_at, gm.status
+		FROM groups g
+		LEFT JOIN group_members gm
+		ON g.id = gm.group_id
 		WHERE id < ?
-		ORDER BY created_at DESC
+		ORDER BY g.created_at DESC
 		LIMIT ?
-	`
+		`
+
 	SELECT_BROWSE_GROUPS_BY_USER = `
-		SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id, g.created_at
+		SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id, g.created_at , gm.status
 		FROM group_members gm
 		JOIN groups g ON g.id = gm.group_id
 		WHERE gm.user_id = ?
@@ -67,13 +78,12 @@ const (
 	`
 
 	SELECT_BROWSE_OTHER_GROUPS_BY_USER = `
-		SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id, g.created_at
+		SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id, g.created_at ,  COALESCE(gm.status, 'no_status') AS status
 		FROM groups g
 		LEFT JOIN group_members gm
   			ON gm.group_id = g.id
   			AND gm.user_id = ?
-  			AND gm.status = 'accepted'
-			WHERE gm.user_id IS NULL
+  			AND gm.status != 'accepted'
 		ORDER BY g.created_at DESC
 		LIMIT ? OFFSET ?
 	`
@@ -128,11 +138,10 @@ const (
 // INSERT
 
 const (
-	INSERT_GROUP_CHAT_MEMBER=`
+	INSERT_GROUP_CHAT_MEMBER = `
 		INSERT INTO chat_participants (chat_id, user_id)
 		VALUES (?,?)
 	`
-
 
 	INSERT_GROUP_CHAT_ID = `
 	INSERT INTO chats (id, group_id, title)

@@ -49,7 +49,8 @@ func SelectGroupMembers(groupId, limit, lastItemId int64, l *ListGroupMembersRes
 	return err
 }
 
-func SelectGroupsById(limit, lastItemId int64, l *BrowseGroupsResponseJson) error {
+func SelectGroupsById(userId, limit, lastItemId int64, l *BrowseGroupsResponseJson) error {
+
 	if lastItemId == 0 {
 		lastItemId = math.MaxInt64
 	}
@@ -72,6 +73,7 @@ func SelectGroupsById(limit, lastItemId int64, l *BrowseGroupsResponseJson) erro
 			&item.AvatarId,
 			&item.CreatorId,
 			&item.CreatedAt,
+			&item.Status,
 		)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, SELECT_BROWSE_GROUPS)
@@ -97,7 +99,7 @@ func SelectGroupsById(limit, lastItemId int64, l *BrowseGroupsResponseJson) erro
 	return err
 }
 
-func SelectOtherGroupsByUserId(limit, userId int64, offset int64, l *BrowseGroupsResponseJson) error {
+func SelectOtherGroupsByUserId(limit, userId, offset int64, l *BrowseGroupsResponseJson) error {
 	rows, err := config.DB.Query(SELECT_BROWSE_OTHER_GROUPS_BY_USER,
 		userId,
 		limit,
@@ -118,6 +120,7 @@ func SelectOtherGroupsByUserId(limit, userId int64, offset int64, l *BrowseGroup
 			&item.AvatarId,
 			&item.CreatorId,
 			&item.CreatedAt,
+			&item.Status,
 		)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, SELECT_BROWSE_OTHER_GROUPS_BY_USER)
@@ -173,6 +176,7 @@ func SelectGroupsByUserId(limit, userId int64, offset int64, l *BrowseGroupsResp
 			&item.AvatarId,
 			&item.CreatorId,
 			&item.CreatedAt,
+			&item.Status,
 		)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, SELECT_BROWSE_GROUPS_BY_USER)
@@ -497,8 +501,8 @@ func InsertNewGroupMember(sourceId, targetId, groupId int64, status, role, notif
 			NotificationId: utils.GenerateID(),
 			UserId:         notificationReceiverId,
 			Type:           notificationType,
-			ReferenceId:     groupId,
-			ReferenceType:   "group",
+			ReferenceId:    groupId,
+			ReferenceType:  "group",
 			Content:        content,
 			Status:         "active",
 		}, sourceId, tx)
@@ -560,8 +564,8 @@ func insertNewGroupEvent(userId, groupId int64, e *CreateEventRequestJson, er *C
 				NotificationId: utils.GenerateID(),
 				UserId:         groupUser,
 				Type:           "event_created",
-				ReferenceId:     er.EventId,
-				ReferenceType:   "event",
+				ReferenceId:    er.EventId,
+				ReferenceType:  "event",
 				Content:        "An event has been created",
 				Status:         "active",
 			}, userId, tx)
@@ -696,12 +700,12 @@ func SelectRsvp(eventId, userId int64, rs *GetRSVPResponseJson) error {
 		}
 
 		isGoing := userResponse.Valid && userResponse.String == "going"
-		if (userResponse.Valid){
+		if userResponse.Valid {
 			rs.Amigoing = &isGoing
-		}else{
+		} else {
 			rs.Amigoing = nil
 		}
-		
+
 		return nil
 	})
 }

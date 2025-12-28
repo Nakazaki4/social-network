@@ -111,9 +111,6 @@ export default function GroupsPageClient({
   async function handleJoinGroup(groupId: number) {
     try {
       await GroupService.joinGroup(groupId);
-      
-      // Update the group status to 'pending' in discover list
-      // Don't move it to My Groups yet - it's still pending approval
       setDiscoverGroups(prev => 
         prev.map(g => 
           g.groupId === groupId 
@@ -156,6 +153,7 @@ export default function GroupsPageClient({
   const currentGroups = activeTab === 'my-groups' ? myGroups : discoverGroups;
   const isLoading = activeTab === 'my-groups' ? isLoadingMyGroups : isLoadingDiscover;
   const hasMore = activeTab === 'my-groups' ? hasMoreMyGroups : hasMoreDiscover;
+   console.log("currentGroups currentGroups currentGroups ", currentGroups)
 
   return (
     <div className={styles.groups_container}>
@@ -188,10 +186,8 @@ export default function GroupsPageClient({
       />
 
       {isRefreshing && <div className={styles.loading}>Refreshing groups...</div>}
-
       <GroupCardClient 
         groups={currentGroups} 
-        isMyGroups={activeTab === 'my-groups'}
         onJoinGroup={handleJoinGroup}
       />
 
