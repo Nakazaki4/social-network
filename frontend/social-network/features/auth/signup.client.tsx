@@ -16,7 +16,7 @@ interface PasswordValidation {
     noSpace: boolean;
 }
 
-export function RegisterForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) {
+export function RegisterForm() {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [formData, setFormData] = useState({
@@ -75,6 +75,7 @@ export function RegisterForm({ onAuthSuccess }: { onAuthSuccess?: () => void }) 
 
         try {
             const resp = await authService.register(formData);
+            if (!resp) return   
             const newUser = {
                 userId: String(resp.userId),
                 avatarId: resp.avatarId,

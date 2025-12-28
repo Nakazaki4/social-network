@@ -10,7 +10,6 @@ import { ConfirmationModal } from '@/components/ui/ConfirmationModal/Confirmatio
 
 export function PrivacySettings({ profile }: { profile: ProfileAPIResponse }) {
   const { state, dispatch } = useUserStats();
-  const [isLoading, setIsLoading] = useState(false);
   const [showPrivacyConfirm, setShowPrivacyConfirm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [pendingPrivacy, setPendingPrivacy] = useState<'public' | 'private'>('public');

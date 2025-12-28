@@ -58,7 +58,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         setOpenChats(new Map());
     };
 
-    const { state, dispatch } = useUserStats();
+    const { state } = useUserStats();
 
     useEffect(() => {
         const onMount = chatService.addListener((data) => {

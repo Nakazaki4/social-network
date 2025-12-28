@@ -7,7 +7,7 @@ import { Post } from "@/libs/globalTypes"
 import styles from "./styles.module.css"
 import PostCard from "@/features/posts/PostCard";
 
-export function PostsSection({ userId, avatarId }: { userId: string, avatarId: number }) {
+export function PostsSection({ userId }: { userId: string }) {
     const [page, setPage] = useState(1)
     const [posts, setPosts] = useState<Post[]>([])
     const [hasMore, setHasMore] = useState(true)

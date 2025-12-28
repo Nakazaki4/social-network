@@ -131,19 +131,21 @@ export function NotificationProvider({ children }) {
 
     const prependNotifications = useCallback((newNotification: Notification) => {
         if (newNotification.status === 'suspended') {
-            setNotifications((prev) => {
-                if (!prev) return
-                const suspended = prev.find(n => n.notificationId === newNotification.notificationId)
-                if (suspended && suspended.isRead === 0) {
-                    userStatsDispatch({ type: 'READ_NOTIFICATION' })
-                }
-                return prev.filter(n => n.notificationId !== newNotification.notificationId)
-            })
+            let shouldDecrementUnread = false
+
+            if (!notifications) return
+            const suspended = notifications.find(n => n.notificationId === newNotification.notificationId)
+
+            suspended && suspended.isRead == 0 ? shouldDecrementUnread = true : shouldDecrementUnread
+
+            if (shouldDecrementUnread) {
+                userStatsDispatch({ type: 'READ_NOTIFICATION' })
+            }
             return
         }
 
         setNotifications((prev) => {
-            if (!prev) return
+            if (!prev) return prev
             const exists = prev.some(n => n.notificationId === newNotification.notificationId)
             if (exists) {
                 return prev
@@ -158,7 +160,7 @@ export function NotificationProvider({ children }) {
         if (newNotification.isRead === 0) {
             userStatsDispatch({ type: 'NEW_NOTIFICATION' })
         }
-    }, [userStatsDispatch])
+    }, [notifications, userStatsDispatch])
 
     const value: NotificationContextType = {
         notifications,

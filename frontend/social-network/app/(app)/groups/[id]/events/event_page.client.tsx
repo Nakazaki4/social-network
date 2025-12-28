@@ -4,13 +4,11 @@ import CreateGroupEvent from "@/features/group_page/create_group_event.client"
 import styles from '@/features/group_page/styles.module.css'
 
 interface EventPageClientProps {
-    events: any[]
-    groupId: number
     groupIdString: string
     children: React.ReactNode // This will be the GroupEventsCard
 }
 
-export default function EventPageClient({ events, groupId, groupIdString, children }: EventPageClientProps) {
+export default function EventPageClient({ groupIdString, children }: EventPageClientProps) {
     const [showCreateEvent, setShowCreateEvent] = useState(false)
 
     const handleEventCreated = () => {

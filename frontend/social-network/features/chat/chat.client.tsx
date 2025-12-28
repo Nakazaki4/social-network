@@ -3,15 +3,11 @@ import styles from './styles/styles.module.css';
 import ChatCard from './chat.card.client';
 import { MessageSquareIcon, CloseIcon } from '@/components/ui/icons';
 import { useChatProviderState } from '../../providers/chatProvider';
-import { use, useEffect } from 'react';
 
 export function ChatSection() {
-    const { openChats,
-        setOpenChats,
+    const {
         users,
-        setUsers,
         handleOpenChat,
-        handleCloseChat,
         handleCloseAll
     } = useChatProviderState()
 

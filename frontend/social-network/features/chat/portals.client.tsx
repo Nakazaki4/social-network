@@ -5,12 +5,7 @@ import { useChatProviderState } from '../../providers/chatProvider';
 
 export function ChatPortals() {
     const { openChats,
-        setOpenChats,
-        users,
-        setUsers,
-        handleOpenChat,
         handleCloseChat,
-        handleCloseAll
     } = useChatProviderState()
 
     return (

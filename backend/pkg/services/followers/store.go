@@ -34,7 +34,7 @@ func isGroupChat(chatId int64, tx *sql.Tx) (bool, error) {
 		utils.SQLiteErrorTarget(err, SELECT_CHAT_GROUP_ID)
 		return false, err
 	}
-	if groupId != nil {
+	if groupId == nil {
 		return false, nil
 	}
 

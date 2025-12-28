@@ -4,11 +4,9 @@ import styles from "./styles/chat.group.conversation.module.css";
 import { chatService } from "@/features/chat/services/chat";
 import { ChatMessage } from "./types";
 import { formatMessageDate } from "@/libs/helpers";
-import { SeenStatus } from "@/components/ui/chats/seen"
-import { useDebounceCbf } from "@/libs/debounce";
 import AvatarHolder from "@/components/ui/avatar_holder/avatarholder.client";
 import { Group } from "../group_card";
-import { EmojiIcon, SendIcon, UserPlusIcon } from "@/components/ui/icons";
+import { EmojiIcon, SendIcon } from "@/components/ui/icons";
 
 interface GroupChatConversationProps {
     chatId: number;

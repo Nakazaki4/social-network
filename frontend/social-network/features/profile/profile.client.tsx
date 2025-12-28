@@ -3,13 +3,12 @@
 import { useState, useEffect } from 'react'
 import styles from './styles.module.css'
 import { unfollowPerson, followPerson } from './profileSrevice'
-import { FollowIcon, GlobeIcon, MessageIcon, MessageSquareIcon } from '@/components/ui/icons'
+import { FollowIcon, GlobeIcon, MessageSquareIcon } from '@/components/ui/icons'
 import { FollowStatus, ProfileAPIResponse } from '@/libs/globalTypes'
 import { useAuth } from '@/providers/authProvider'
 import { useUserStats } from '@/providers/userStatsContext'
 import { useProfileStats } from "./profile.provider";
 import { useChatProviderState } from '@/providers/chatProvider'
-import { User } from '../chat/types'
 
 export function FollowButton({ targetUserId, initialStatus, isPrivate = false }: { targetUserId: string, initialStatus: FollowStatus, isPrivate?: boolean }) {
     const [status, setStatus] = useState<FollowStatus>(initialStatus);
@@ -76,13 +75,8 @@ export function ProfileTopActions({ userId, profile }: { userId: string, profile
     const { user } = useAuth()
     const [mounted, setMounted] = useState(false)
 
-    const { openChats,
-        setOpenChats,
-        users,
-        setUsers,
+    const {
         handleOpenChat,
-        handleCloseChat,
-        handleCloseAll
     } = useChatProviderState()
 
     useEffect(() => setMounted(true), [])

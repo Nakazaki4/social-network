@@ -1,6 +1,5 @@
 // 1. Common Types (enums for fixed string values)
 type PrivacyLevel = 'public' | 'followers' | 'private';
-type MembershipStatus = 'pending' | 'accepted' | 'declined' | null;
 
 // 2. User Definition
 export interface User {

@@ -4,27 +4,27 @@ import type { NotificationProps } from './shared-types'
 import styles from './styles.module.css'
 import AvatarHolder from '@/components/ui/avatar_holder/avatarholder.client'
 import { http } from '@/libs/apiFetch'
-import { formatTimeAgo } from '@/libs/helpers'
+import { timeAgo } from '@/libs/helpers'
 import { useRouter } from 'next/navigation'
 import { getMiniProfileServer } from '@/features/mini_profile'
 import { useAuth } from '@/providers/authProvider'
+import { MiniProfile } from '@/libs/globalTypes'
 
 export function FollowNotification({ notification, onMarkAsRead }: NotificationProps) {
   const [requestHandled, setRequestHandled] = useState(false)
   const [isRead, setIsRead] = useState(notification.isRead == 1)
   const router = useRouter()
-  const [profile, setProfile] = useState(null)
+  const [profile, setProfile] = useState<MiniProfile>(null)
   const { user } = useAuth()
-
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const profile = await getMiniProfileServer(user.userId)
+      const profile = await getMiniProfileServer(notification.actorId)
       setProfile(profile)
-      setRequestHandled(profile.status == 'accepted')
+      setRequestHandled(profile?.status == 'accepted')
     }
     fetchProfile()
-  })
+  }, [notification.actorId])
 
   const handleClick = () => {
     if (!isRead && onMarkAsRead) {
@@ -57,6 +57,9 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
     }
   }
 
+  console.log("notification.createdAt:", notification.createdAt)
+
+
   return (
     <div className={isRead ? styles.readNotif : styles.notifContainer} onClick={handleClick}>
       <div className={styles.avatar}>
@@ -71,16 +74,16 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
           {!isRead && <div className={styles.unreadDot} />}
         </div>
 
-        <p className={styles.timeAgo}>{formatTimeAgo(notification.createdAt)}</p>
+        <p className={styles.timeAgo}>{timeAgo(notification.createdAt)}</p>
 
         <div className={styles.actionButtons}>
           <button className={styles.acceptButton}
             onClick={acceptInvitation}
-            disabled={notification.status !== 'pending' || requestHandled}
+            disabled={profile?.status === 'accepted' || requestHandled}
           >✓ Accept</button>
           <button className={styles.declineButton}
             onClick={declineInvitation}
-            disabled={notification.status !== 'pending' || requestHandled}
+            disabled={profile?.status !== 'accepted' || requestHandled}
           >× Decline</button>
         </div>
       </div>

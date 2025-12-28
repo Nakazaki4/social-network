@@ -1,4 +1,4 @@
-import { GroupService } from "@/features/group_card/group_card.services";
+import { GroupService } from "@/features/group_page/group_page.services";
 import GroupChatConversation from "@/features/chat/chat.group.conversation.client";
 
 export default async function ChatPage({ params }) {

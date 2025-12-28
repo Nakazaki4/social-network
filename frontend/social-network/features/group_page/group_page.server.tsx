@@ -1,7 +1,6 @@
 // group_page.server.tsx
 // Minimal server component (no "use client")
 
-import type { ReactNode } from "react";
 import { Group } from "../group_card/types"
 import { AvatarHolder } from '@/components/ui/avatar_holder/avatarholder.client'
 import styles from "./styles.module.css";

@@ -70,7 +70,7 @@ func SelectFollowStatus(followerId, followedId int64) (*string, error) {
 	err := config.DB.QueryRow(SELECT_FOLLOW_STATUS, followerId, followedId).Scan(&status)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, nil // No relationship exists
+			return nil, nil
 		}
 		utils.SQLiteErrorTarget(err, SELECT_FOLLOW_STATUS)
 		return nil, err

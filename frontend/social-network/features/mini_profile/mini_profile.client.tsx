@@ -7,27 +7,18 @@ import { FollowApiResponse } from './types'
 import { useUserStats } from '@/providers/userStatsContext'
 import { MiniProfile } from '@/libs/globalTypes'
 import { useChatProviderState } from '../../providers/chatProvider'
-import { MessageIcon, MessageSquareIcon } from '@/components/ui/icons'
+import { MessageSquareIcon } from '@/components/ui/icons'
 
 export function MiniProfileActions({ profile }: { profile: MiniProfile }) {
-  const { openChats,
-    setOpenChats,
-    users,
-    setUsers,
-    handleOpenChat,
-    handleCloseChat,
-    handleCloseAll
-  } = useChatProviderState()
+  const { handleOpenChat } = useChatProviderState()
 
   const { state, dispatch } = useUserStats();
   const isCurrentUser = state.userId != null && profile?.userId != null && state.userId === profile.userId;
   const [status, setStatus] = useState<string | null>(profile?.status ?? null)
   const [followersCount, setFollowersCount] = useState(profile?.stats?.followersCount ?? 0)
-  const [followingCount, setFollowingCount] = useState(profile?.stats?.followingCount ?? 0)
-  const [postsCount, setPostsCount] = useState(profile?.stats?.postsCount ?? 0)
-  const [chatId, setChatId] = useState<number | null>(
-    profile?.chatId ?? null
-  )
+  const [followingCount] = useState(profile?.stats?.followingCount ?? 0)
+  const [postsCount] = useState(profile?.stats?.postsCount ?? 0)
+  const [chatId, setChatId] = useState<number | null>(profile?.chatId ?? null)
   const [busy, setBusy] = useState(false)
 
   async function doFollow() {

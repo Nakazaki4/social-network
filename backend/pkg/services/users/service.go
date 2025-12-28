@@ -29,7 +29,7 @@ func GetUserProfile(w http.ResponseWriter, profileUserId, viewerUserId int64, co
 	// Get follow status (pending/accepted/declined or null)
 	var followStatus *string
 	if viewerUserId > 0 && viewerUserId != profileUserId {
-		followStatus, err = SelectFollowStatus(viewerUserId, profileUserId)
+		followStatus, err = SelectFollowStatus(profileUserId, viewerUserId)
 		if err != nil {
 			utils.BackendErrorTarget(err, context)
 			utils.InternalServerError(w)
@@ -91,7 +91,7 @@ func GetUserProfile(w http.ResponseWriter, profileUserId, viewerUserId int64, co
 	response.AboutMe = profile.AboutMe
 	response.DateOfBirth = profile.DateOfBirth
 	response.Privacy = profile.Privacy
-	response.ChatId = chatId // null if no chat exists or users can't chat
+	response.ChatId = chatId
 	response.Stats.PostsCount = postsCount
 	response.Stats.FollowersCount = followersCount
 	response.Stats.FollowingCount = followingCount
@@ -191,7 +191,7 @@ func UpdateUserProfile(w http.ResponseWriter, userId int64, req *UpdateProfileRe
 	if req.FirstName != nil {
 		ok, clean := utils.FirstNameLastName(*req.FirstName)
 		if !ok {
-			utils.BadRequest(w, "Invalid first name should be between 1 and 50 characters." + *req.FirstName, "alert")
+			utils.BadRequest(w, "Invalid first name should be between 1 and 50 characters."+*req.FirstName, "alert")
 			return response, false
 		}
 		firstName = clean
@@ -201,7 +201,7 @@ func UpdateUserProfile(w http.ResponseWriter, userId int64, req *UpdateProfileRe
 	if req.LastName != nil {
 		ok, clean := utils.FirstNameLastName(*req.LastName)
 		if !ok {
-			utils.BadRequest(w, "Invalid last name should be between 1 and 50 characters." + *req.LastName, "alert")
+			utils.BadRequest(w, "Invalid last name should be between 1 and 50 characters."+*req.LastName, "alert")
 			return response, false
 		}
 		lastName = clean

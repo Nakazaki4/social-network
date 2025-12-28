@@ -1,7 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import styles from './styles.module.css';
-import { } from '../mini_profile/styles.module.css';
 import { ImageIcon, GlobeIcon, DropdownIcon, LockIcon, UsersIcon } from '@/components/ui/icons';
 import AddFriends from '@/components/ui/AddFriends/addFriends';
 import { postsService } from './postsService';

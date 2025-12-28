@@ -202,23 +202,18 @@ export function Search() {
 }
 
 function UserCard({ user }: { user: types.User }) {
-  const displayStatus = user.status === null ? 'follow' : user.status;
-
   return (
     <MiniProfile data={{
       userId: user.userId,
-      status: displayStatus,
+      status: user.status,
       nickname: user.nickname || '',
       firstName: user.firstName,
       lastName: user.lastName,
       avatarId: user.avatarId,
-      aboutMe: null,
-      dateOfBirth: null,
       privacy: user.privacy,
       stats: { postsCount: user.postsCount, followersCount: user.followersCount, followingCount: user.followeesCount },
       joinedAt: null,
-      chatId: user.chatId,
-      email: null
+      chatId: user.chatId
     }} />
   )
 }

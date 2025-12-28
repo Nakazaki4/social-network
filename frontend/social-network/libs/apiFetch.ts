@@ -3,7 +3,7 @@ import { redirect as nextRedirect } from 'next/navigation';
 import { ShowSnackbar } from '@/components/ui/snackbar/snackbar';
 import { MediaResponse } from './globalTypes';
 
-const BASE_URL = process.env.NEXT_PUBLIC_GO_API_URL ?? '';
+// const BASE_URL = process.env.NEXT_PUBLIC_GO_API_URL ?? '';
 const isServer = typeof window === 'undefined';
 
 export class HTTPError extends Error {
@@ -94,7 +94,12 @@ export async function apiFetch<T>(
     redirectTitle,
     errorMessage
   } = opts;
-
+  let BASE_URL = '';
+  if (isServer && !process.env.DEV_MODE) {
+    BASE_URL = process.env.NEXT_PRIVATE_GO_API_URL ?? '';
+  } else {
+    BASE_URL = process.env.NEXT_PUBLIC_GO_API_URL ?? '';
+  }
   const url = `${BASE_URL}${endpoint}`;
 
   const headers: HeadersInit = {

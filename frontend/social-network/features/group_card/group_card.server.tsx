@@ -1,18 +1,14 @@
 import { ReactNode } from "react";
-import { GroupService } from "./group_card.services"
 import { Group } from "./types"
 import { UserPlusIcon, CalendarIcon, UsersIcon } from "@/components/ui/icons"
 import { AvatarHolder } from '@/components/ui/avatar_holder/avatarholder.client'
 import { formattedDate } from '@/libs/helpers'
 import styles from './styles.module.css';
-import GroupsUI from '@/features/group_card/groups.ui'
 import Link from "next/link";
 
 
 
-interface GroupCardServerProps {
-  children?: ReactNode;
-}
+
 
 export default async function GroupCardServer({ groups }: { groups: Group[] }) {
 
