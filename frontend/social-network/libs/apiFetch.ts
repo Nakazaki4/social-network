@@ -200,9 +200,9 @@ export async function apiFetch<T>(
     };
   }
 
-  // if (apiError.statusCode === 401) {
-  //   performRedirect('/auth', clientNavigate);
-  // }
+  if (apiError.statusCode === 401) {
+    performRedirect('/auth', clientNavigate);
+  }
 
   const message = apiError.errorMessage ?? 'Request failed';
 
