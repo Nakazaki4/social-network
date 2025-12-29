@@ -49,7 +49,6 @@ func PostAcceptInvite(w http.ResponseWriter, r *http.Request) {
 	if !MemberStatusAccepted(w, r, groupId, userId, "accepted", &response, "PostAcceptInvite handler") {
 		return
 	}
-	response.Message = "User has been added to the group."
 	utils.WriteSuccess(w, http.StatusOK, response)
 }
 

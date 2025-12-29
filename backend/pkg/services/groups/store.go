@@ -592,7 +592,6 @@ func UpdateMemberStatusAccepted(chatId, groupId, userId int64, a *AcceptMemberRe
 			&a.GroupId,
 			&a.UserId,
 			&a.Status,
-			&a.Role,
 		)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, UPDATE_GROUP_MEMBER_STATUS)

@@ -69,7 +69,7 @@ type BrowseGroupsResponseJson struct {
 
 type GroupItemJson struct {
 	GroupId     int64  `json:"groupId"`
-	Status	  	string `json:"status"`
+	Status      string `json:"status"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	AvatarId    *int64 `json:"avatarId"` // optional
@@ -95,11 +95,9 @@ type JoinGroupResponseJson struct {
 
 // /api/v1/groups/:group_id/members/:user_id/accept (POST)
 type AcceptMemberResponseJson struct {
-	Message string `json:"message"`
-	GroupId int64  `json:"groupId"`
-	UserId  int64  `json:"userId"`
-	Status  string `json:"status"`
-	Role    string `json:"role"`
+	GroupId int64  `json:"groupId" db:"group_id"`
+	UserId  int64  `json:"userId" db:"user_id"`
+	Status  string `json:"status" db:"status"`
 }
 
 // /api/v1/groups/:group_id/members/:user_id/decline (POST)
@@ -205,7 +203,7 @@ type RSVPResponseJson struct {
 type GetRSVPResponseJson struct {
 	Countgoing    *int32 `json:"going_count"`
 	CountNotgoing *int32 `json:"notgoing_count"`
-	Amigoing      *bool   `json:"ami_going"`
+	Amigoing      *bool  `json:"ami_going"`
 }
 
 // validators
@@ -238,10 +236,10 @@ func (v *CreateEventRequestJson) Validate() (bool, string) {
 	if ok, str := utils.TextContentValidationEscape(&v.Description, 5, 4096); !ok {
 		return false, str
 	}
-	if ok, str :=utils.StartDateValidation(v.StartAt);!ok {
+	if ok, str := utils.StartDateValidation(v.StartAt); !ok {
 		return false, str
 	}
-	if ok, str :=utils.EndDateValidation(v.EndAt);!ok {
+	if ok, str := utils.EndDateValidation(v.EndAt); !ok {
 		return false, str
 	}
 	if ok, str := utils.TextContentValidationEscape(&v.Location, 5, 100); !ok {
@@ -249,7 +247,6 @@ func (v *CreateEventRequestJson) Validate() (bool, string) {
 	}
 	return true, "OK"
 }
-
 
 func (v *RSVPRequestJson) Validate() (bool, string) {
 	if !utils.OptionValidation(v.Option) {
