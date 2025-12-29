@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import styles from './TabbedNavigation.module.css';
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 
-const path = window.location.pathname;
+
 export default function TabbedNavigation({ id, eventCount, memberscount }: { id: string, eventCount: number, memberscount: number }) {
+  const path = usePathname();
   const [activeTab, setActiveTab] = useState(path.split("/").at(3));
   const router = useRouter();
 
