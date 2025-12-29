@@ -3,6 +3,7 @@ package groups
 import (
 	"net/http"
 
+	socket "social/pkg/app/sockets"
 	"social/pkg/db/database"
 	"social/pkg/utils"
 )
@@ -24,6 +25,7 @@ func CreateGroup(w http.ResponseWriter, r *http.Request,
 		utils.IdentifySqlError(w, err)
 		return false
 	}
+	socket.WSManger.AddChatUser(response.ChatId, response.CreatorId)
 	err = InsertNewGroupOwner(response.ChatId, response.GroupId, response.CreatorId, "accepted", "owner")
 	if err != nil {
 		utils.BackendErrorTarget(err, context)

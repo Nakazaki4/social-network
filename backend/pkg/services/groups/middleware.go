@@ -40,7 +40,6 @@ func InvitationAvailable(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if check {
-			utils.BackendErrorTarget(err, "Invite already sent or is already a member")
 			utils.ForbiddenError(w, "you cant invite a member of the group")
 			return
 		}

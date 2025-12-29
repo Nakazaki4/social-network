@@ -35,7 +35,7 @@ export default function AddFriends({ title, desc, componentId, purpose, onComple
 
                 const resp = await http.get<(Follower)[]>(endpoint)
 
-                setFollowers(resp)
+                setFollowers(resp?.filter(f => f.userId !== Number(user.userId)));
             } catch (error) {
                 console.error('Failed to fetch followers:', error)
                 setFollowers([])

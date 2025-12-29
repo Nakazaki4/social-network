@@ -46,9 +46,10 @@ func canGetMedia(userID, mediaID int64) bool {
 	// Post images from public posts are accessible
 	if purpose == "post" || purpose == "comment" {
 		var postID, authorID int64
+		var groupId *int64
 		var privacy string
 		if purpose == "post" {
-			err := config.DB.QueryRow(QUERY_GET_POST_VISIBILITY_FROM_POST_MEDIA, mediaID).Scan(&postID, &privacy, &authorID)
+			err := config.DB.QueryRow(QUERY_GET_POST_VISIBILITY_FROM_POST_MEDIA, mediaID).Scan(&postID, &privacy, &authorID,&groupId)
 			if err != nil {
 				utils.SQLiteErrorTarget(err, QUERY_GET_POST_VISIBILITY_FROM_POST_MEDIA)
 				return false
@@ -65,6 +66,19 @@ func canGetMedia(userID, mediaID int64) bool {
 			return true
 		}
 		if privacy == "public" {
+			return true
+		}
+		if privacy == "group"{
+			var check bool
+			err:=config.DB.QueryRow(QUERY_CHECK_GROUP_MEMBERSHIP,groupId,userID).Scan(&check)
+			if err!= nil{
+				utils.SQLiteErrorTarget(err, QUERY_CHECK_GROUP_MEMBERSHIP)
+				return false
+
+			}
+			if !check{
+				return false
+			}
 			return true
 		}
 		if privacy == "followers" {

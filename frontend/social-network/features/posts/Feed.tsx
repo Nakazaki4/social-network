@@ -5,6 +5,7 @@ import { Post } from '@/libs/globalTypes'
 import PostCard from './PostCard'
 import { postsService } from './postsService'
 import { useDebounce } from '@/libs/debounce'
+import  style  from './styles.module.css'
 
 export function Feed({ initialPosts }: { initialPosts: Post[] }) {
   const [posts, setPosts] = useState<Post[]>(initialPosts)
@@ -101,12 +102,12 @@ export function Feed({ initialPosts }: { initialPosts: Post[] }) {
         })
       )}
       {debouncedLoading && (
-        <div style={{ textAlign: 'center', padding: '20px', color: '#6b7280' }}>
+        <div className={style.no_more_posts}>
           Loading more posts...
         </div>
       )}
       {!hasMore && posts.length > 0 && (
-        <div style={{ textAlign: 'center', padding: '20px', color: '#9ca3af' }}>
+        <div className={style.no_more_posts}>
           No more posts to load
         </div>
       )}
