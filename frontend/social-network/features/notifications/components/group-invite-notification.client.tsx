@@ -31,7 +31,7 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
     }
 
     fetchGroup()
-  }, [notification.referenceId, notification.actorId, notification.type])
+  }, [notification])
 
   const handleClick = () => {
     if (!isRead && onMarkAsRead) {

@@ -11,7 +11,6 @@ import {
 } from './components/notification-item.client'
 import { BellIcon } from '@/components/ui/icons'
 import { useNotifications } from '@/providers/notifsProvider'
-import { useUserStats } from '@/providers/userStatsContext'
 
 export function Notifications() {
   const [isOpen, setIsOpen] = useState(false)
