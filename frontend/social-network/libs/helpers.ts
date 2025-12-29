@@ -31,6 +31,8 @@ export function handleName(profile: MiniProfile | UserStatsState | null) {
 export function formatMessageDate(dateStr: string): string {
   const d = new Date(dateStr.replace(" ", "T") + "Z");
 
+  console.log(dateStr)
+
   if (isNaN(d.getTime())) {
     console.warn("Invalid date:", dateStr);
     return "";
@@ -55,42 +57,18 @@ export function formatMessageDate(dateStr: string): string {
   return d.toLocaleDateString("en-GB");
 }
 
-export const formatTimeAgo = (createdAt: string) => {
-  const date = new Date(createdAt)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffMins = Math.floor(diffMs / (1000 * 60))
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60))
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
-
-  if (diffMins < 1) return 'Just now'
-  if (diffMins < 60) return `${diffMins}m ago`
-  if (diffHours < 24) return `${diffHours}h ago`
-  if (diffDays < 7) return `${diffDays}d ago`
-  return date.toLocaleDateString()
-}
-
-export function formattedDate(date: string | Date | null): string {
-  if (!date) return "";
-
-  return new Date(date)
-    .toLocaleString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    })
-    .replace(",", "");
-}
-
 
 export function timeAgo(dateString: string): string {
   if (!dateString) return 'just now'
 
   const now = new Date()
-  const date = new Date(dateString)
+
+  let date: Date
+  if (dateString.includes(' ')) {
+    date = new Date(dateString.replace(' ', 'T') + 'Z')
+  } else {
+    date = new Date(dateString)
+  }
 
   if (isNaN(date.getTime())) return 'just now'
 

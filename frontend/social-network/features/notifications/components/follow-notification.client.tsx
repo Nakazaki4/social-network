@@ -17,6 +17,11 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
   const [profile, setProfile] = useState<MiniProfile>(null)
   const { user } = useAuth()
 
+  // Sync local isRead state with prop changes (e.g., when markAllAsRead is called)
+  useEffect(() => {
+    setIsRead(notification.isRead == 1)
+  }, [notification.isRead])
+
   useEffect(() => {
     const fetchProfile = async () => {
       const profile = await getMiniProfileServer(notification.actorId)

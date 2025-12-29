@@ -5,7 +5,7 @@ import type { NotificationProps } from './shared-types'
 import styles from './styles.module.css'
 import AvatarHolder from '@/components/ui/avatar_holder/avatarholder.client'
 import { http } from '@/libs/apiFetch'
-import { formatTimeAgo } from '@/libs/helpers'
+import { timeAgo } from '@/libs/helpers'
 import { useRouter } from 'next/navigation'
 
 export function EventNotification({ notification, onMarkAsRead }: NotificationProps) {
@@ -13,6 +13,11 @@ export function EventNotification({ notification, onMarkAsRead }: NotificationPr
   const [isRead, setIsRead] = useState(notification.isRead == 1)
   const [groupId, setGroupId] = useState(0)
   const router = useRouter()
+
+  // Sync local isRead state with prop changes (e.g., when markAllAsRead is called)
+  useEffect(() => {
+    setIsRead(notification.isRead == 1)
+  }, [notification.isRead])
 
   const getReferenceEvent = async () => {
     if (!notification.referenceId) {
@@ -59,7 +64,7 @@ export function EventNotification({ notification, onMarkAsRead }: NotificationPr
           {!isRead && <div className={styles.unreadDot} />}
         </div>
 
-        <p className={styles.timeAgo}>{formatTimeAgo(notification.createdAt)}</p>
+        <p className={styles.timeAgo}>{timeAgo(notification.createdAt)}</p>
       </div>
     </div>
   )
