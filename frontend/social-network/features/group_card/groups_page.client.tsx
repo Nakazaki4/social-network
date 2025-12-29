@@ -153,7 +153,7 @@ export default function GroupsPageClient({
   const currentGroups = activeTab === 'my-groups' ? myGroups : discoverGroups;
   const isLoading = activeTab === 'my-groups' ? isLoadingMyGroups : isLoadingDiscover;
   const hasMore = activeTab === 'my-groups' ? hasMoreMyGroups : hasMoreDiscover;
-   console.log("currentGroups currentGroups currentGroups ", currentGroups)
+  //  console.log("currentGroups currentGroups currentGroups ", currentGroups)
 
   return (
     <div className={styles.groups_container}>

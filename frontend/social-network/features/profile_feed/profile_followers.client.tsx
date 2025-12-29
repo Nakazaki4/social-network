@@ -37,7 +37,7 @@ export function FollowersList({ userId, type }: FollowersListProps) {
         return <div>Loading...</div>
     }
 
-    console.log(followers);
+    // console.log(followers);
     
     return (
         <div className={styles.followersGrid}>

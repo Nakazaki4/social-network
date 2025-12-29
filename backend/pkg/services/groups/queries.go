@@ -3,6 +3,8 @@ package groups
 // SELECT
 
 const (
+	SELECT_CHAT_ID_BY_GROUP_ID = `
+		SELECT id FROM chats WHERE group_id = ?;`
 	SELECT_GROUP_CHAT_ID = `
 		SELECT id FROM chats WHERE group_id = ?
 	`

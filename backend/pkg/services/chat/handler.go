@@ -9,6 +9,7 @@ import (
 // POST /api/v1/chats/{chat_id}/messages
 func SendMessageHandler(w http.ResponseWriter, r *http.Request) {
 	userId := utils.GetUserIdFromContext(r)
+	chatId := utils.GetWildCardValue(w, r, "chat_id")
 	var body ChatMessage
 	if !utils.ValidateJsonRequest(w, r, &body, "SendMessageHandler") {
 		return
@@ -18,6 +19,7 @@ func SendMessageHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	body.SenderId = userId
+	body.ChatId = chatId
 	err := InsertMessage(&body)
 	if err != nil {
 		utils.BackendErrorTarget(err, "SendMessageHandler")
@@ -99,7 +101,6 @@ func GetChatByPagination(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-
 	utils.WriteSuccess(w, http.StatusOK, response)
 }
 
@@ -121,4 +122,3 @@ func DeleteMessageHandler(w http.ResponseWriter, r *http.Request) {
 		"message": "Message deleted successfully.",
 	})
 }
-

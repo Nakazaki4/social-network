@@ -57,6 +57,10 @@ func (h *Hub) AddChatUser(chatId, userId int64) {
 			c.userChats[chatId] = struct{}{}
 		}
 	}
+
+	//debug
+	// fmt.Println("Added chat user:")
+	// h.printHubState()
 }
 
 func (h *Hub) addClient(c *Client) {
@@ -136,7 +140,6 @@ func (h *Hub) RemoveClientBySession(userId int64, session string) {
 	}
 }
 
-
 func (h *Hub) ChatOnlineUsers(chatId int64) int {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -181,8 +184,8 @@ func (h *Hub) Notify(n Notification) {
 					ActorAvatarId:  n.ActorAvatarId,
 					UserId:         n.UserId,
 					Type:           n.Type,
-					ReferenceId:     n.ReferenceId,
-					ReferenceType:   n.ReferenceType,
+					ReferenceId:    n.ReferenceId,
+					ReferenceType:  n.ReferenceType,
 					Content:        n.Content,
 					Status:         n.Status,
 					IsRead:         n.IsRead,
@@ -205,3 +208,4 @@ func (h *Hub) UpdateChats(userId int64) {
 		})
 	}
 }
+

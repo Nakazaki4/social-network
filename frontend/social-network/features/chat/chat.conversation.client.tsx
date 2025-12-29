@@ -247,7 +247,6 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
         async (chatMessage) => {
             try {
                 setIsLoading(true)
-                console.log(chatId, chatMessage);
                 
                 const resp = await chatService.sendChatMessage(chatMessage, chatId);
                 if (!resp) return
