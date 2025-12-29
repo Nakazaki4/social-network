@@ -26,8 +26,8 @@ export default function GroupChatConversation({ chatId, group }: GroupChatConver
     const [isLoading, setIsLoading] = useState(false)
     const [input, setInput] = useState("");
     const [userData, setUserData] = useState(null)
-    const scrollRef = useRef<HTMLDivElement>(null);
     const [emojiOpen, setEmojiOpen] = useState(false);
+    const scrollRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const emojiBtnRef = useRef<HTMLButtonElement>(null);
     const emojiRef = useRef<HTMLDivElement>(null);
@@ -51,9 +51,10 @@ export default function GroupChatConversation({ chatId, group }: GroupChatConver
     }, []);
 
     useEffect(() => {
+        chatService.sendToWorker({ source: 'client', type: 'online_status', payload: null });
         const onUnMount = chatService.addListener((data) => {
-            // console.log("received from sharedworker:", data);
             if (!data.payload) return
+            console.log("received from sharedworker:", data.type, data);
             switch (data.type) {
                 case 'chat_message':
                     if (chatId !== data.payload.chatMessage.chatId) return
@@ -86,7 +87,7 @@ export default function GroupChatConversation({ chatId, group }: GroupChatConver
         })
 
         return onUnMount;
-    }, [userData])
+    }, [])
 
 
     useEffect(() => {
@@ -268,7 +269,7 @@ export default function GroupChatConversation({ chatId, group }: GroupChatConver
         e.preventDefault();
         handleSubmitMessage();
     };
-    
+
     const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
         setInput(e.target.value);
     };

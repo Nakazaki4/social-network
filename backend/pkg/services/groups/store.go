@@ -391,6 +391,16 @@ func SelectAllGoupEvent(groupId int64, l *ListEventsResponseJson) error {
 	return err
 }
 
+func GetGroupChatId(groupId int64) (int64, error) {
+	var chatId int64
+	err := config.DB.QueryRow(SELECT_CHAT_ID_BY_GROUP_ID, groupId).Scan(&chatId)
+	if err != nil {
+		utils.SQLiteErrorTarget(err, SELECT_CHAT_ID_BY_GROUP_ID)
+		return 0, err
+	}
+	return chatId, nil
+}
+
 // insert
 func InsertGroupChatId(g *CreateGroupResponseJson) error {
 	return database.WrapWithTransaction(func(tx *sql.Tx) error {

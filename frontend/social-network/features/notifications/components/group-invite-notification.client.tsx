@@ -25,7 +25,7 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
           : `/api/v1/groups/${notification.referenceId}`
 
         const response = await http.get<GroupType>(url)
-        console.log(response)
+        // console.log(response)
         setGroup(response)
         if (response.memberStatus == 'declined' || response.memberStatus == 'accepted') {
           setIsRequesHandeled(true)

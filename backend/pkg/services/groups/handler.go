@@ -3,6 +3,7 @@ package groups
 import (
 	"net/http"
 
+	socket "social/pkg/app/sockets"
 	"social/pkg/utils"
 )
 
@@ -11,6 +12,7 @@ import (
 func PostCreateGroup(w http.ResponseWriter, r *http.Request) {
 	var body CreateGroupRequestJson
 	var response CreateGroupResponseJson
+	userId := utils.GetUserIdFromContext(r)
 	if !utils.ValidateJsonRequest(w, r, &body, "CreateGroup handler") {
 		return
 	}
@@ -21,6 +23,7 @@ func PostCreateGroup(w http.ResponseWriter, r *http.Request) {
 	if !CreateGroup(w, r, &body, &response, "CreateGroup handler") {
 		return
 	}
+	socket.WSManger.UpdateChats(userId)
 	CreateGroupHttp(w, response)
 }
 
@@ -49,6 +52,12 @@ func PostAcceptInvite(w http.ResponseWriter, r *http.Request) {
 	if !MemberStatusAccepted(w, r, groupId, userId, "accepted", &response, "PostAcceptInvite handler") {
 		return
 	}
+	chatId, err := GetGroupChatId(groupId)
+	if err != nil {
+		utils.BackendErrorTarget(err, "PostAcceptInvite handler")
+		return
+	}
+	socket.WSManger.AddChatUser(chatId, userId)
 	utils.WriteSuccess(w, http.StatusOK, response)
 }
 

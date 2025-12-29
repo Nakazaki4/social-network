@@ -77,7 +77,7 @@ async getOthersGroups(limit = 10, offset?: number): Promise<Group[]> {
         return { ...grp};
       })
     );
-      console.log("groupsWithEvent",groupsWithEvent)
+      // console.log("groupsWithEvent",groupsWithEvent)
     return groupsWithEvent; 
   } catch (error) {
     console.error("Failed to fetch groups:", error);
