@@ -1,11 +1,16 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { NotificationProps } from './shared-types'
 import styles from './styles.module.css'
-import { formatTimeAgo } from '@/libs/helpers'
+import { timeAgo } from '@/libs/helpers'
 
 export function CustomNotification({ notification, onMarkAsRead }: NotificationProps) {
   const [isRead, setIsRead] = useState(notification.isRead == 1)
+
+  // Sync local isRead state with prop changes (e.g., when markAllAsRead is called)
+  useEffect(() => {
+    setIsRead(notification.isRead == 1)
+  }, [notification.isRead])
 
   const handleClick = () => {
     if (!isRead && onMarkAsRead) {
@@ -24,7 +29,7 @@ export function CustomNotification({ notification, onMarkAsRead }: NotificationP
           {!isRead && <div className={styles.unreadDot} />}
         </div>
 
-        <p className={styles.timeAgo}>{formatTimeAgo(notification.createdAt)}</p>
+        <p className={styles.timeAgo}>{timeAgo(notification.createdAt)}</p>
       </div>
     </div>
   )

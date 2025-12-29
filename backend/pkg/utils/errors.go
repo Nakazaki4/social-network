@@ -121,7 +121,7 @@ func NotFoundError(w http.ResponseWriter, message string) {
 }
 
 func MethodNotAllowed(w http.ResponseWriter, message string) {
-	sendErrorResponse(w, http.StatusMethodNotAllowed, "Method Not Allowed", message, "redirect")
+	sendErrorResponse(w, http.StatusMethodNotAllowed, "Method Not Allowed", message, "alert")
 }
 
 func InternalServerError(w http.ResponseWriter) {

@@ -5,7 +5,7 @@ import type { NotificationProps } from './shared-types'
 import styles from './styles.module.css'
 import AvatarHolder from '@/components/ui/avatar_holder/avatarholder.client'
 import { http } from '@/libs/apiFetch'
-import { formatTimeAgo } from '@/libs/helpers'
+import { formatMessageDate, timeAgo } from '@/libs/helpers'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/providers/authProvider'
 
@@ -16,6 +16,9 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
   const [isRead, setIsRead] = useState(notification.isRead == 1)
   const router = useRouter()
 
+  useEffect(() => {
+    setIsRead(notification.isRead == 1)
+  }, [notification.isRead])
 
   useEffect(() => {
     const fetchGroup = async () => {
@@ -25,7 +28,6 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
           : `/api/v1/groups/${notification.referenceId}`
 
         const response = await http.get<GroupType>(url)
-        // console.log(response)
         setGroup(response)
         if (response.memberStatus == 'declined' || response.memberStatus == 'accepted') {
           setIsRequesHandeled(true)
@@ -46,7 +48,10 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
       onMarkAsRead(notification.notificationId)
     }
 
-    if (notification.referenceId) {
+    const canAccessGroup = notification.type === 'group_join' ||
+      (notification.type === 'group_invite' && group?.memberStatus === 'accepted')
+
+    if (notification.referenceId && canAccessGroup) {
       router.push(`/groups/${notification.referenceId}/posts`)
     }
   }
@@ -115,7 +120,7 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
           {!isRead && <div className={styles.unreadDot} />}
         </div>
 
-        <p className={styles.timeAgo}>{formatTimeAgo(notification.createdAt)}</p>
+        <p className={styles.timeAgo}>{timeAgo(notification.createdAt)}</p>
 
         <div className={styles.actionButtons}>
           <button className={styles.acceptButton}
