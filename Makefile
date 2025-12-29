@@ -75,6 +75,7 @@ setup:
 	@mkdir -p $(NGINX_LOGS_FOLDER_PATH)
 	@	: >> $(NGINX_ERROR_LOGS_PATH)
 	@	: >> $(NGINX_ACCESS_LOGS_PATH)
+	@chmod -R 777 $(LOGS_PATH)
 	@mkdir -p $(DATA_PATH)
 	@mkdir -p $(SQLITE_DATA_PATH)
 	@mkdir -p $(UPLOADS_DATA_PATH)
@@ -143,7 +144,7 @@ docker-status:
 
 docker-restart: docker-down docker-up
 
-docker-prune: confirm
+docker-prune: confirm 
 	@echo "$(RED)Pruning Docker system...$(RESET)"
 	docker system prune -a --volumes -f
 
@@ -184,9 +185,6 @@ clean-next:
 purge: stop-dev clean-logs clean-data clean-next clean-ssl
 	@echo "$(GREEN)purge: done$(RESET)"
 #=============================================================
-
-
-# re-prune: prune dev
 
 .PHONY: dev stop-dev start-backend start-frontend stop-backend stop-frontend \
         restart-backend restart-frontend re-dev re-purge-dev \

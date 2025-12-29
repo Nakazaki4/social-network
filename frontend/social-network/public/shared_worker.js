@@ -13,7 +13,8 @@ class WebSocketManger {
     #initWebsocket() {
         if (this.ws) return // already has websocket
         this.ws = new WebSocket(this.url);
-
+        console.log("==>",this.ws);
+        
         this.ws.onopen = () => {
             console.log("ws connection opened")
             this.#burstQueue();

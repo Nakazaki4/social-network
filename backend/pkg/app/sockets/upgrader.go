@@ -1,6 +1,7 @@
 package socket
 
 import (
+	"fmt"
 	"net/http"
 	"social/pkg/utils"
 
@@ -35,6 +36,7 @@ func UpgradeProtocol(w http.ResponseWriter, r *http.Request) {
 
 	sessionCookie, err := utils.GetUserSession(w, r)
 	if err != nil {
+		fmt.Println("=-=-=-=-> ", 1)
 		utils.BackendErrorTarget(err, "no session")
 		utils.Unauthorized(w, "session_token unavialable")
 		return
@@ -42,6 +44,7 @@ func UpgradeProtocol(w http.ResponseWriter, r *http.Request) {
 
 	conn, err := websocketUpgrader.Upgrade(w, r, nil)
 	if err != nil {
+		fmt.Println("=-=-=-=-> ", 2)
 		utils.BackendErrorTarget(err, "upgrade")
 		utils.BadRequest(w, "failed to upgrade", "redirect")
 		return
@@ -49,12 +52,14 @@ func UpgradeProtocol(w http.ResponseWriter, r *http.Request) {
 
 	// create the client sturuct
 	if user, err = SelectUserData(userId); err != nil {
+		fmt.Println("=-=-=-=-> ", 3)
 		utils.BackendErrorTarget(err, "enable to get user data")
 		utils.IdentifySqlError(w, err)
 		return
 	}
 
 	c := NewClient(WSManger, conn, userId, sessionCookie, user)
+	fmt.Println("go api => client", c)
 	c.getClientChats()
 	c.updateSentMessages()
 	WSManger.add <- c

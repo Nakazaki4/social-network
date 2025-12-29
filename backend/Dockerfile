@@ -19,4 +19,4 @@ COPY --from=builder /app/backend/social     .
 
 EXPOSE 8080
 
-CMD ["./social"]
+# CMD ["./social"]

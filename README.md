@@ -7,18 +7,88 @@ Built with **Go (backend)**, **Next.js (frontend)**, and **SQLite (database)** �
 
 ## run the project
 
-- Note⚠️: the commands must be run in the root of the project.
+⚠️ **Note**: All commands must be run from the root of the project.
 
-to run local on your machine:
+### 🛠️ Local Development (Native)
 
-```makefile
-    make dev # running a development server.
-    make up # up directly relates to the docker-compose up command.
-    
-    make stop-dev # Clearly indicates stopping the local development process.
-    make down # down directly relates to the docker-compose down command, which is often preferred for a clean stop
+Run the project directly on your machine without Docker:
 
+```bash
+make dev           # Start both backend (port 8080) and frontend (port 3000)
+make stop-dev      # Stop both backend and frontend processes
+make re-dev        # Restart both services (stop then start)
+make re-purge-dev  # Clean all data/logs and restart fresh
 ```
+
+Individual service control:
+
+```bash
+make start-backend   # Start only the backend server
+make start-frontend  # Start only the frontend server
+make stop-backend    # Stop only the backend
+make stop-frontend   # Stop only the frontend
+make restart-backend # Restart only the backend
+make restart-frontend # Restart only the frontend
+```
+
+### 🐳 Docker Deployment
+
+Run the project using Docker containers:
+
+```bash
+make up            # Build and start all containers (alias for docker-up)
+make down          # Stop and remove all containers (alias for docker-down)
+make status        # Show running containers status
+make build         # Build Docker images without starting
+```
+
+Detailed Docker commands:
+
+```bash
+make docker-up       # Build and start containers with setup and SSL
+make docker-start    # Start existing containers without rebuilding
+make docker-stop     # Stop containers (keeps them for later restart)
+make docker-down     # Stop and remove containers
+make docker-down-v   # Stop, remove containers AND volumes (deletes data)
+make docker-restart  # Full restart (down then up)
+make docker-build    # Build all Docker images
+make docker-rebuild SERVICE=<service_name>  # Rebuild specific service
+```
+
+Docker logs:
+
+```bash
+make docker-logs                          # View logs from all containers
+make docker-logs-service SERVICE=<name>   # View logs from specific service
+```
+
+### 🧹 Maintenance & Cleanup
+
+```bash
+make purge           # Full cleanup: stop services, remove logs/data/ssl/next cache
+make clean-logs      # Remove all log files
+make clean-data      # Remove database and uploads
+make clean-next      # Clean Next.js cache and dependencies
+make clean-ssl       # Remove SSL certificates
+make prune           # Docker system prune (remove unused images/containers/volumes)
+```
+
+### 🔧 Setup & Utilities
+
+```bash
+make setup       # Create required directories (logs, data, uploads)
+make next-setup  # Install frontend dependencies and setup .env
+make ssl         # Generate SSL certificates for HTTPS
+```
+
+### 📝 Logs Location
+
+When running locally, logs are stored in:
+
+- Backend: `./logs/backend.log`
+- Frontend: `./logs/frontend.log`
+- SQLite: `./logs/backend-sqlite.log`
+- Nginx: `./logs/nginx/access.log` and `./logs/nginx/error.log`
 
 ## 🚀 Overview
 

@@ -4,8 +4,11 @@ WORKDIR /app
 # Copy package files from the Next.js app directory
 COPY social-network/package.json social-network/package-lock.json ./
 
-# Install dependencies
-RUN npm ci --legacy-peer-deps
+# Install dependencies with retry logic
+RUN npm config set fetch-retries 5 && \
+    npm config set fetch-retry-mintimeout 20000 && \
+    npm config set fetch-retry-maxtimeout 120000 && \
+    npm ci --legacy-peer-deps
 
 # Copy Next.js application source
 COPY social-network/ ./
@@ -18,7 +21,7 @@ FROM node:20-alpine AS runner
 
 # RUN apk add --no-cache curl
 
-WORKDIR /app/socil-network
+WORKDIR /app/social-network
 
 # Create a non-root user for security
 RUN addgroup -S nextjs && adduser -S nextjs -G nextjs
@@ -38,4 +41,4 @@ USER nextjs
 EXPOSE 3000
 
 # Start the application
-CMD ["node", "server.js"]
+# CMD ["node", "server.js"]
