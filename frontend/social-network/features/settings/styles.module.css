@@ -474,17 +474,25 @@
 @media (max-width: 768px) {
   .container {
     flex-direction: column;
-    margin: 12px;
+    margin: 12px auto;
     gap: 16px;
+    align-items: center;
   }
 
   .sidebar {
     width: 100%;
+    max-width: 600px;
     padding: 16px;
+    text-align: center;
   }
 
   .title {
     font-size: 20px;
+    text-align: center;
+  }
+
+  .subtitle {
+    text-align: center;
   }
 
   .nav {
@@ -504,10 +512,23 @@
 
   .content {
     padding: 20px;
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+  }
+
+  .section {
+    max-width: 100%;
+    text-align: center;
   }
 
   .sectionTitle {
     font-size: 22px;
+    text-align: center;
+  }
+
+  .sectionDesc {
+    text-align: center;
   }
 
   .row {
@@ -516,11 +537,12 @@
 
   .field {
     min-width: auto;
+    text-align: left;
   }
 
   .avatarControls {
     flex-direction: column;
-    align-items: stretch;
+    align-items: center;
   }
 
   .avatarButtons {
@@ -528,13 +550,14 @@
   }
 
   .actions {
-    justify-content: stretch;
+    justify-content: center;
     flex-direction: column;
   }
 
   .cancelBtn,
   .saveBtn {
     width: 100%;
+    max-width: 300px;
   }
 
   .deviceHeader {
@@ -552,14 +575,23 @@
   .container {
     margin: 8px auto;
     max-width: calc(100vw - 16px);
+    align-items: center;
   }
 
   .sidebar {
     padding: 12px;
+    text-align: center;
+    max-width: 500px;
   }
 
   .content {
     padding: 16px;
+    max-width: 500px;
+    text-align: center;
+  }
+
+  .section {
+    text-align: center;
   }
 
   .sectionTitle {
@@ -567,21 +599,32 @@
     text-align: center;
   }
 
+  .sectionDesc {
+    text-align: center;
+  }
+
   .avatarSection {
     padding: 16px;
+    text-align: center;
   }
 
   .passwordSection,
   .privacySection {
     padding: 16px;
+    text-align: center;
   }
 
   .dangerZone {
     padding: 16px;
+    text-align: center;
   }
 
   .deviceCard {
     padding: 16px;
+  }
+
+  .field {
+    text-align: left;
   }
 }
 
@@ -589,14 +632,23 @@
   .container {
     margin: 4px auto;
     max-width: calc(100vw - 8px);
+    align-items: center;
   }
 
   .sidebar {
     padding: 8px;
+    text-align: center;
+    max-width: 400px;
   }
 
   .content {
     padding: 12px;
+    max-width: 400px;
+    text-align: center;
+  }
+
+  .section {
+    text-align: center;
   }
 
   .sectionTitle {
@@ -604,9 +656,17 @@
     text-align: center;
   }
 
+  .sectionDesc {
+    text-align: center;
+  }
+
   .navItem {
     padding: 8px 12px;
     font-size: 12px;
+  }
+
+  .field {
+    text-align: left;
   }
 
   .field input,
@@ -623,5 +683,12 @@
   .deleteBtn {
     padding: 8px 16px;
     font-size: 13px;
+  }
+
+  .avatarSection,
+  .passwordSection,
+  .privacySection,
+  .dangerZone {
+    text-align: center;
   }
 }

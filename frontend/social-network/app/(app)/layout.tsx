@@ -54,7 +54,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             <ChatProvider>
               <Navbar />
               <ChatPortals />
-              {children}
+              <main className="main-content">{children}</main>
             </ChatProvider>
           </NotificationProvider>
         </UserStatsProvider>
