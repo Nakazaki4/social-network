@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
 import styles from './styles.module.css'
 import MiniProfile from '../mini_profile'
 import { useDebounce } from '@/libs/debounce'
@@ -19,9 +19,14 @@ export function Search() {
   const [allGroups, setAllGroups] = useState<Group[]>([])
   const [allPosts, setAllPosts] = useState<Post[]>([])
   const [searchQuery, setSearchQuery] = useState('')
+  const [userPage, setUserPage] = useState(1)
+  const [groupPage, setGroupPage] = useState(1)
+  const [postPage, setPostPage] = useState(1)
+  const [hasNoMoreUsers, setHasNoMoreUsers] = useState(false)
+  const [hasNoMoreGroups, setHasNoMoreGroups] = useState(false)
+  const [hasNoMorePosts, setHasNoMorePosts] = useState(false)
   const [activeTab, setActiveTab] = useState<'users' | 'groups' | 'posts'>('users')
   const debouncedQuery = useDebounce(searchQuery, 300)
-  const router = useRouter()
 
   const handleJoinGroup = async (groupId: number) => {
     try {
@@ -33,20 +38,18 @@ export function Search() {
       console.error('Failed to join group:', error)
     }
   }
-    //this comment just for push 
-    
-  // Load all data initially on mount
+
   useEffect(() => {
     const loadAllData = async () => {
       try {
         const [usersRes, groupsRes, postsRes] = await Promise.all([
-          http.get<types.User[]>('/api/v1/search?q=&type=users'),
-          http.get<Group[]>('/api/v1/search?q=&type=groups'),
-          http.get<Post[]>('/api/v1/search?q=&type=posts')
+          http.get<types.User[]>(`/api/v1/search?q=&type=users&page=${1}`),
+          http.get<Group[]>(`/api/v1/search?q=&type=groups&page=${1}`),
+          http.get<Post[]>(`/api/v1/search?q=&type=posts&page=${1}`)
         ])
-        setAllUsers(usersRes || [])
-        setAllGroups(groupsRes || [])
-        setAllPosts(postsRes || [])
+        setAllUsers(removeDuplicates(usersRes))
+        setAllGroups(removeDuplicates(groupsRes))
+        setAllPosts(removeDuplicates(postsRes))
       } catch (error) {
         console.error('Failed to load initial data:', error)
       }
@@ -54,49 +57,145 @@ export function Search() {
     loadAllData()
   }, [])
 
+  useEffect(() => {
+    setHasNoMoreUsers(false)
+    setHasNoMoreGroups(false)
+    setHasNoMorePosts(false)
+  }, [debouncedQuery, activeTab])
+
+  const lastCallRef = useRef(0)
 
   useEffect(() => {
+    console.log(userPage, groupPage, postPage)
 
+    setUserPage(
+      Math.max(
+        1,
+        allUsers.length % 10 === 0
+          ? allUsers.length / 10
+          : Math.floor(allUsers.length / 10) + 1
+      )
+    )
+
+    setGroupPage(
+      Math.max(
+        1,
+        allGroups.length % 10 === 0
+          ? allGroups.length / 10
+          : Math.floor(allGroups.length / 10) + 1
+      )
+    )
+
+    setPostPage(
+      Math.max(
+        1,
+        allPosts.length % 10 === 0
+          ? allPosts.length / 10
+          : Math.floor(allPosts.length / 10) + 1
+      )
+    )
+
+    const handleScroll = () => {
+      const now = Date.now()
+      let firstCall = true
+      if (now - lastCallRef.current < 300 && !firstCall) return
+      firstCall = false
+      lastCallRef.current = now
+      const scrollTop = window.scrollY
+      const windowHeight = window.innerHeight
+      const fullHeight = document.documentElement.scrollHeight
+
+      if (fullHeight <= windowHeight || scrollTop + windowHeight >= fullHeight - 50) {
+        if (activeTab === 'users' && !hasNoMoreUsers) {
+          setUserPage(p => p + 1)
+        }
+        if (activeTab === 'groups' && !hasNoMoreGroups) {
+          setGroupPage(p => p + 1)
+        }
+        if (activeTab === 'posts' && !hasNoMorePosts) {
+          setPostPage(p => p + 1)
+        }
+      }
+    }
+
+
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [activeTab, hasNoMoreUsers, hasNoMoreGroups, hasNoMorePosts])
+
+
+  useEffect(() => {
+    if (hasNoMoreUsers && hasNoMoreGroups && hasNoMorePosts) return
+    const loadAllData = async () => {
+      try {
+        switch (activeTab) {
+          case 'users':
+            const usersRes = await http.get<types.User[]>(`/api/v1/search?q=&type=users&page=${userPage}`);
+            if (usersRes.length === 0) {
+              setHasNoMoreUsers(true);
+              return
+            }
+            setAllUsers(prev => removeDuplicates([...prev, ...usersRes]))
+            break
+          case 'groups':
+            const groupsRes = await http.get<Group[]>(`/api/v1/search?q=&type=groups&page=${groupPage}`)
+            if (groupsRes.length === 0) {
+              setHasNoMoreGroups(true);
+              return
+            }
+            setAllGroups(prev => removeDuplicates([...prev, ...groupsRes]))
+            break
+          case 'posts':
+            const postsRes = await http.get<Post[]>(`/api/v1/search?q=&type=posts&page=${postPage}`)
+            if (postsRes.length === 0) {
+              setHasNoMorePosts(true);
+              return
+            }
+            setAllPosts(prev => removeDuplicates([...prev, ...postsRes]))
+            break
+        }
+      } catch (error) {
+        console.error('Failed to load initial data:', error)
+      }
+    }
+    loadAllData()
+  }, [userPage, groupPage, postPage])
+
+
+  const removeDuplicates = (array: any[]) => {
+    const seen = new Set()
+    return array.filter(item => {
+      const key = JSON.stringify(item)
+      if (seen.has(key)) {
+        return false
+      }
+      seen.add(key)
+      return true
+    })
+  }
+
+  useEffect(() => {
+    console.log(userPage, groupPage, postPage)
     if (!debouncedQuery) {
       const loadAllData = async () => {
         try {
           const [usersRes, groupsRes, postsRes] = await Promise.all([
-            http.get<types.User[]>('/api/v1/search?q=&type=users'),
-            http.get<Group[]>('/api/v1/search?q=&type=groups'),
-            http.get<Post[]>('/api/v1/search?q=&type=posts')
+            http.get<types.User[]>(`/api/v1/search?q=&type=users&page=${1}`),
+            http.get<Group[]>(`/api/v1/search?q=&type=groups&page=${1}`),
+            http.get<Post[]>(`/api/v1/search?q=&type=posts&page=${1}`)
           ])
-          setAllUsers(usersRes || [])
-          setAllGroups(groupsRes || [])
-          setAllPosts(postsRes || [])
+          setAllUsers(removeDuplicates(usersRes))
+          setAllGroups(removeDuplicates(groupsRes))
+          setAllPosts(removeDuplicates(postsRes))
         } catch (error) {
           console.error('Failed to load initial data:', error)
         }
+        loadAllData()
       }
-      loadAllData()
       return
     }
 
-    const loadData = async () => {
-      try {
-        const searchParam = `?q=${encodeURIComponent(debouncedQuery)}`
-
-        if (activeTab === 'users') {
-          const usersRes = await http.get<types.User[]>(`/api/v1/search${searchParam}&type=users`)
-          setAllUsers(usersRes || [])
-        } else if (activeTab === 'groups') {
-          const groupsRes = await http.get<Group[]>(`/api/v1/search${searchParam}&type=groups`)
-          setAllGroups(groupsRes || [])
-        } else if (activeTab === 'posts') {
-          const postsRes = await http.get<Post[]>(`/api/v1/search${searchParam}&type=posts`)
-          setAllPosts(postsRes || [])
-        }
-      } catch (error) {
-        console.error('Failed to load data:', error)
-      }
-    }
-
-    loadData()
-  }, [debouncedQuery, activeTab])
+  }, [debouncedQuery])
 
 
 
@@ -121,6 +220,12 @@ export function Search() {
       window.removeEventListener('deletePost', handleDeletePost as EventListener)
     }
   }, [])
+
+  useEffect(() => {
+    console.log('allUsers', allUsers),
+      console.log('allGroups', allGroups),
+      console.log('allPosts', allPosts)
+  }, [allUsers, allGroups, allPosts])
 
 
   const filteredUsers = allUsers.filter(searchUser => {

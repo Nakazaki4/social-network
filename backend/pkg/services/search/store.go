@@ -6,7 +6,7 @@ import (
 	"social/pkg/utils"
 )
 
-func SearchUsers(q string, viewerID int64) ([]any, error) {
+func SearchUsers(q string, viewerID, offset int64) ([]any, error) {
 	var query string
 	var args []interface{}
 
@@ -34,12 +34,14 @@ func SearchUsers(q string, viewerID int64) ([]any, error) {
 		         FROM users u
 		         LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
 				 LEFT JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id
-		         LIMIT 11`
-		args = []interface{}{viewerID, viewerID}
+				 ORDER BY u.id DESC
+		         LIMIT 10
+				 OFFSET ?`
+		args = []interface{}{viewerID, viewerID, offset}
 	} else {
 		searchKeyword := "%" + q + "%"
 		query = QUERY_GET_SEARCH_USER
-		args = []interface{}{viewerID, viewerID, searchKeyword, searchKeyword, searchKeyword, searchKeyword}
+		args = []interface{}{viewerID, viewerID, searchKeyword, searchKeyword, searchKeyword, searchKeyword, offset}
 	}
 
 	rows, err := config.DB.Query(query, args...)
@@ -65,19 +67,22 @@ func SearchUsers(q string, viewerID int64) ([]any, error) {
 	return results, nil
 }
 
-func SearchGroups(q string, userId int64) ([]any, error) {
+func SearchGroups(q string, userId int64, offset int64) ([]any, error) {
 	var query string
 	var args []interface{}
 
 	if q == "" {
 		query = `SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id
              FROM groups g
-             LIMIT 10;`
-		args = []interface{}{userId}
+			 ORDER BY g.id DESC
+             LIMIT 10
+			 OFFSET ?
+			 `
+		args = []interface{}{offset}
 	} else {
 		searchTerm := "%" + q + "%"
 		query = QUERY_GET_SEARCH_GROUP
-		args = []interface{}{searchTerm, searchTerm, userId}
+		args = []interface{}{searchTerm, searchTerm, userId, offset}
 	}
 
 	rows, err := config.DB.Query(query, args...)
@@ -117,7 +122,7 @@ func SearchGroups(q string, userId int64) ([]any, error) {
 	return results, nil
 }
 
-func SearchPosts(q string, searcherID int64) ([]any, error) {
+func SearchPosts(q string, searcherID, offset int64) ([]any, error) {
 	var query string
 	var args []interface{}
 
@@ -148,12 +153,14 @@ func SearchPosts(q string, searcherID int64) ([]any, error) {
 			)
 			GROUP BY p.id
 			ORDER BY p.created_at DESC
-			LIMIT 10`
-		args = []interface{}{searcherID, searcherID, searcherID, searcherID}
+			LIMIT 10
+			OFFSET ?
+			`
+		args = []interface{}{searcherID, searcherID, searcherID, searcherID, offset}
 	} else {
 		contentSearch := "%" + q + "%"
 		query = QUERY_GET_SEARCH_POST
-		args = []interface{}{searcherID, searcherID, contentSearch, contentSearch, contentSearch, contentSearch, searcherID}
+		args = []interface{}{searcherID, searcherID, contentSearch, contentSearch, contentSearch, contentSearch, searcherID, offset}
 	}
 
 	rows, err := config.DB.Query(query, args...)

@@ -1,11 +1,9 @@
 package search
 
 const (
-
 	SELECT_MEMBER_STATUS_BY_USER = `
 		SELECT COALESCE(status, 'no_status') FROM group_members WHERE group_id = ? AND user_id = ?
 	`
-
 
 	QUERY_GET_SEARCH_USER = `
 		SELECT u.id, u.nickname, u.first_name, u.last_name, u.avatar_id, u.privacy, f.status,
@@ -22,16 +20,20 @@ const (
 		FROM users u
 		LEFT JOIN follows f ON f.followed_id = u.id AND f.follower_id = ?
 		LEFT JOIN counters cs ON cs.entity_type = 'user' AND cs.entity_id = u.id
-		WHERE u.nickname LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR (u.first_name || ' ' || u.last_name) LIKE ?
-		LIMIT 10;
+		WHERE u.nickname LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR (u.first_name || ' ' || u.last_name) LIKE ? 
+		ORDER BY u.id DESC
+		LIMIT 10
+		OFFSET ?
 	`
 
 	QUERY_GET_SEARCH_GROUP = `
     SELECT g.id, g.title, g.description, g.avatar_id, g.creator_id 
     FROM groups g
-    WHERE g.title LIKE ? 
-    LIMIT 10;
-`
+    WHERE g.title LIKE ?
+	ORDER BY g.id DESC 
+    LIMIT 10
+	OFFSET ?
+	`
 
 	QUERY_GET_SEARCH_POST = `
 		SELECT
@@ -59,7 +61,8 @@ const (
 			)
 		GROUP BY p.id
 		ORDER BY p.created_at DESC
-		LIMIT 10;
+		LIMIT 10
+		OFFSET ?
 	`
 )
 
