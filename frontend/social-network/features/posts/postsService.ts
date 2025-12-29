@@ -105,18 +105,7 @@ export const postsService = {
   // Get author avatar ID
   async getAuthorAvatar(authorId: string | number): Promise<number | null> {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_GO_API_URL}/api/v1/users/${authorId}/profile`, {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-      
-      if (!response.ok) {
-        return null
-      }
-      
-      const profile = await response.json()
+      const profile = await http.get<any>(`/api/v1/users/${authorId}/profile`)
       return profile?.avatarId || null
     } catch (error) {
       console.error('Failed to fetch author avatar:', error)

@@ -343,17 +343,12 @@ export function Comments({
       const payload: any = { content: newComment.trim() };
       if (mediaIds.length > 0) payload.mediaIds = mediaIds;
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_GO_API_URL}/api/v1/posts/${postId}/comments`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify(payload),
-        }
+      const res = await http.post<any>(
+        `/api/v1/posts/${postId}/comments`,
+        payload
       );
 
-      if (res.ok) {
+      if (res) {
         setNewComment('');
         setSelectedFiles([]);
         setComments([]);
