@@ -3,15 +3,14 @@ import { useState } from 'react';
 import styles from './PrivacySelector.module.css';
 import { GlobeIcon, DropdownIcon, LockIcon, UsersIcon } from '@/components/ui/icons';
 import AddFriends from '@/components/ui/AddFriends/addFriends';
+import type { PrivacyLevel } from '@/libs/globalTypes';
 
 export const privacyOptions = [
-  { value: 'public', label: 'Public', description: 'Anyone can see this post', icon: 'globe' },
-  { value: 'followers', label: 'Followers', description: 'Only your followers can see', icon: 'users' },
-  { value: 'private', label: 'Private', description: 'Only you can see', icon: 'lock' },
-  { value: 'restricted', label: 'Restricted', description: 'Only share with...', icon: 'users' }
+  { value: 'public' as const, label: 'Public', description: 'Anyone can see this post', icon: 'globe' },
+  { value: 'followers' as const, label: 'Followers', description: 'Only your followers can see', icon: 'users' },
+  { value: 'private' as const, label: 'Private', description: 'Only you can see', icon: 'lock' },
+  { value: 'restricted' as const, label: 'Restricted', description: 'Only share with...', icon: 'users' }
 ] as const;
-
-export type PrivacyLevel = typeof privacyOptions[number]['value'];
 
 interface PrivacySelectorProps {
   value: PrivacyLevel;
