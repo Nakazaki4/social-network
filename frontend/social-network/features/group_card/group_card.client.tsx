@@ -2,6 +2,7 @@
 import { Group } from "./types";
 import { UserPlusIcon, CalendarIcon, UsersIcon } from "@/components/ui/icons";
 import { AvatarHolder } from '@/components/ui/avatar_holder/avatarholder.client';
+import { formattedDate } from '@/libs/helpers';
 import styles from './styles.module.css';
 import Link from "next/link";
 import AddFriends from '@/components/ui/AddFriends/addFriends';

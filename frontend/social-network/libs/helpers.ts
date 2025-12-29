@@ -86,3 +86,22 @@ export function timeAgo(dateString: string): string {
   if (diffWeek < 4) return `${diffWeek}w ago`
   return date.toLocaleDateString()
 }
+
+export function formattedDate(dateString: string): string {
+  if (!dateString) return ''
+
+  let date: Date
+  if (dateString.includes(' ')) {
+    date = new Date(dateString.replace(' ', 'T') + 'Z')
+  } else {
+    date = new Date(dateString)
+  }
+
+  if (isNaN(date.getTime())) return ''
+
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  })
+}
