@@ -123,6 +123,14 @@ func canEditPost(requesterID, postID int64) bool {
 	return post.AuthorID == requesterID
 }
 
+func canCreatePost(userid int64,  groupId *int64)bool{
+	ok,err:=CheckIfgroupMember(userid, groupId)
+	if err != nil {
+		return false
+	}
+	return ok
+}
+
 // canDeletePost checks if a user can delete a specific post
 func canDeletePost(requesterID, postID int64) bool {
 	post, err := GetPostByID(postID)

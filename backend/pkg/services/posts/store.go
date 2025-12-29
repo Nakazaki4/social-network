@@ -76,6 +76,19 @@ func GetPostByID(postID int64) (*Post, error) {
 	return post, nil
 }
 
+func CheckIfgroupMember(userId int64, groupId *int64) (bool,error) {
+	var status string
+	err := config.DB.QueryRow(QUERY_GROUP_USERS_MEMEBER, userId, groupId).Scan(&status)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return false , fmt.Errorf("failed to find this user at this group : %w", err)
+		}
+		utils.SQLiteErrorTarget(err, "Get Membership ByID")
+		return false , err
+	}
+	return status == "accepted" , nil
+}
+
 // UpdatePost updates an existing post
 func UpdatePost(postID, authorID int64, content, privacy string, updatedAt string) error {
 	result, err := config.DB.Exec(QUERY_UPDATE_POST, utils.TrimAny(content), privacy, updatedAt, postID, authorID)
@@ -311,8 +324,8 @@ func CreateComment(comment *Comment) error {
 				NotificationId: utils.GenerateID(),
 				UserId:         postAuthorID,
 				Type:           "post_commented",
-				ReferenceId:     comment.PostID,
-				ReferenceType:   "post",
+				ReferenceId:    comment.PostID,
+				ReferenceType:  "post",
 				Content:        "new Comment",
 				Status:         "active",
 			}, comment.AuthorID, tx)
@@ -527,8 +540,8 @@ func CreatePostReaction(postID, userID int64, reaction string) error {
 				NotificationId: utils.GenerateID(),
 				UserId:         authorID,
 				Type:           "post_liked",
-				ReferenceId:     postID,
-				ReferenceType:   "post",
+				ReferenceId:    postID,
+				ReferenceType:  "post",
 				Content:        "new reaction",
 				Status:         "active",
 			}, userID, tx)
@@ -590,8 +603,8 @@ func DeletePostReaction(postID, userID int64) error {
 				NotificationId: utils.GenerateID(),
 				UserId:         authorID,
 				Type:           "post_liked",
-				ReferenceId:     postID,
-				ReferenceType:   "post",
+				ReferenceId:    postID,
+				ReferenceType:  "post",
 				Content:        "new reaction",
 				Status:         "suspended",
 			}, userID, tx)

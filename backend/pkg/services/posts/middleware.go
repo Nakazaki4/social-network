@@ -6,6 +6,20 @@ import (
 	"social/pkg/utils"
 )
 
+
+// func CancreatePostMiddleware(next http.HandlerFunc) http.HandlerFunc{
+// 	return func(w http.ResponseWriter, r *http.Request) {
+// 		userID, ok := r.Context().Value(config.USER_ID_KEY).(int64)
+// 			if !ok {
+// 			utils.Unauthorized(w, "Invalid user")
+// 			return
+// 		}
+
+
+// 	}
+
+// }
+
 // PostViewMiddleware checks if user has permission to view a post
 func PostViewMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -29,6 +43,8 @@ func PostViewMiddleware(next http.HandlerFunc) http.HandlerFunc {
 		next(w, r)
 	}
 }
+
+
 
 // PostEditMiddleware checks if user has permission to edit a post
 func PostEditMiddleware(next http.HandlerFunc) http.HandlerFunc {

@@ -32,20 +32,21 @@ func SocialMux() *router.Router {
 
 	// groups
 	socialMux.HandleFunc("POST", "/api/v1/group", utils.MiddlewareChain(groups.PostCreateGroup, middleware.AuthMiddleware))
-	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/invite/{user_id}", utils.MiddlewareChain(groups.PostInviteMember, middleware.AuthMiddleware, groups.InvitationAvailable))
+	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/invite/{user_id}", utils.MiddlewareChain(groups.PostInviteMember, middleware.AuthMiddleware, groups.InvitationAvailable, groups.IsMemeber))
 	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/join", utils.MiddlewareChain(groups.PostJoinGroup, middleware.AuthMiddleware, groups.IsNotMemeber))
-	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/members/{user_id}/accept", utils.MiddlewareChain(groups.PostAcceptInvite, middleware.AuthMiddleware))
-	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/members/{user_id}/decline", utils.MiddlewareChain(groups.PostDeclineInvite, middleware.AuthMiddleware))
+	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/members/{user_id}/accept", utils.MiddlewareChain(groups.PostAcceptInvite, middleware.AuthMiddleware, groups.IsGroupOwner))
+	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/members/{user_id}/decline", utils.MiddlewareChain(groups.PostDeclineInvite, middleware.AuthMiddleware ,groups.IsGroupOwner))
 	socialMux.HandleFunc("PUT", "/api/v1/groups/{group_id}", utils.MiddlewareChain(groups.PutUpdateGroup, middleware.AuthMiddleware, groups.IsGroupOwner))
 	socialMux.HandleFunc("GET", "/api/v1/groups/{group_id}", utils.MiddlewareChain(groups.GetGroupInfo, middleware.AuthMiddleware))
 	socialMux.HandleFunc("GET", "/api/v1/groups", utils.MiddlewareChain(groups.GetGroupsInfo, middleware.AuthMiddleware))
 	socialMux.HandleFunc("GET", "/api/v1/my_groups", utils.MiddlewareChain(groups.GetGroupsInfoByuserId, middleware.AuthMiddleware))
 	socialMux.HandleFunc("GET", "/api/v1/others_groups", utils.MiddlewareChain(groups.GetOtherGroupsInfoByuserId, middleware.AuthMiddleware))
-	socialMux.HandleFunc("GET", "/api/v1/groups/{group_id}/members", utils.MiddlewareChain(groups.GetGroupMembers, middleware.AuthMiddleware))
+	socialMux.HandleFunc("GET", "/api/v1/groups/{group_id}/members", utils.MiddlewareChain(groups.GetGroupMembers, middleware.AuthMiddleware,  groups.IsMemeber))
 	socialMux.HandleFunc("DELETE", "/api/v1/groups/{group_id}", utils.MiddlewareChain(groups.DeleteGroup, middleware.AuthMiddleware, groups.IsGroupOwner))
+	socialMux.HandleFunc("GET", "/api/v1/groups/{group_id}/ismember", utils.MiddlewareChain(groups.CheckGroupMembers, middleware.AuthMiddleware))
 
 	// events
-	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/events", utils.MiddlewareChain(groups.PostCreateEvent, middleware.AuthMiddleware, groups.IsMemeber))
+	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/events", utils.MiddlewareChain(groups.PostCreateEvent ,middleware.AuthMiddleware , groups.IsMemeber))
 	socialMux.HandleFunc("POST", "/api/v1/groups/{group_id}/events/{event_id}/rsvp", utils.MiddlewareChain(groups.PostEventRSVP, middleware.AuthMiddleware, groups.IsMemeber))
 	socialMux.HandleFunc("GET", "/api/v1/groups/{group_id}/events/{event_id}/rsvp", utils.MiddlewareChain(groups.GetEventRSVP, middleware.AuthMiddleware, groups.IsMemeber))
 	socialMux.HandleFunc("GET", "/api/v1/groups/{group_id}/events/{event_id}", utils.MiddlewareChain(groups.GetEventInfo, middleware.AuthMiddleware, groups.IsMemeber))

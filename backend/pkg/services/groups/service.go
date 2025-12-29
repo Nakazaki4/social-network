@@ -278,8 +278,37 @@ func GroupMembers(w http.ResponseWriter, r *http.Request,
 	return true
 }
 
+
+func IsGroupMembers(w http.ResponseWriter, r *http.Request,
+	response *checkGroupMembersResponseJson, context string,
+) bool {
+		userId := utils.GetUserIdFromContext(r)
+		groupId := utils.GetWildCardValue(w, r, "group_id")
+		check, err := SelectGroupAcceptedMember(groupId, userId)
+		if err != nil {
+			utils.BackendErrorTarget(err, "is group member")
+			utils.IdentifySqlError(w, err)
+			response.Message = false
+			return false
+		}
+		response.Message = check
+	return true
+}
+
+
 func GetGroupMembersHttp(w http.ResponseWriter,
 	response ListGroupMembersResponseJson,
+) {
+	utils.JsonResponseEncode(w, http.StatusOK, map[string]any{
+		"success": true,
+		"payload": response,
+		"error":   map[string]any{},
+	})
+}
+
+
+func IsGroupMembersHttp(w http.ResponseWriter,
+	response checkGroupMembersResponseJson,
 ) {
 	utils.JsonResponseEncode(w, http.StatusOK, map[string]any{
 		"success": true,

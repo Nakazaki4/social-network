@@ -50,6 +50,12 @@ const (
 		WHERE id = ?;
 	`
 
+	QUERY_GROUP_USERS_MEMEBER = `
+		SELECT COALESCE(status, " ")
+		FROM group_members
+		WHERE user_id = ? AND group_id = ?;
+	`
+
 	// Post media queries
 	QUERY_INSERT_POST_MEDIA = `
 		INSERT INTO post_media (post_id, media_id, ordinal)
