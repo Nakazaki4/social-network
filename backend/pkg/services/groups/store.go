@@ -596,7 +596,6 @@ func UpdateMemberStatusAccepted(chatId, groupId, userId int64, a *AcceptMemberRe
 			&a.GroupId,
 			&a.UserId,
 			&a.Status,
-			&a.Role,
 		)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, UPDATE_GROUP_MEMBER_STATUS)
@@ -622,9 +621,9 @@ func UpdateMemberStatusAccepted(chatId, groupId, userId int64, a *AcceptMemberRe
 func UpdateMemberStatusDeclined(groupId, userId int64, d *DeclineMemberResponseJson) error {
 	return database.WrapWithTransaction(func(tx *sql.Tx) error {
 		err := tx.QueryRow(UPDATE_GROUP_MEMBER_STATUS,
+			"declined",
 			groupId,
 			userId,
-			"declined",
 		).Scan(
 			&d.GroupId,
 			&d.UserId,

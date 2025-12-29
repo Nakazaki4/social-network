@@ -31,20 +31,21 @@ export function NotificationProvider({ children }) {
     useEffect(() => {
         const onUnMount = chatService.addListener((data) => {
             if (data.type == 'notification') {
-                console.log(data.payload?.notification)
+                console.log(data.payload.notification)
                 if (data.payload.notification.status === "active") {
                     setNotifications(prev => {
-                        if (!prev) return [data?.payload?.notification]
-                        if (prev.length > MAX_CACHE_SIZE) {
-                            const shifted = prev.slice(0, MAX_CACHE_SIZE)
-                            return [data.payload.notification, ...shifted]
-                        }
-                        return [data.payload.notification, ...prev]
-                    })
+                        if (!prev) return [data.payload.notification]
 
+                        const filtered = prev.filter(n => n.notificationId !== data.payload.notification.notificationId)
+                        const combined = [data.payload.notification, ...filtered]
+
+                        return combined.length > MAX_CACHE_SIZE
+                            ? combined.slice(0, MAX_CACHE_SIZE)
+                            : combined
+                    })
                 }
                 if (data.payload.notification.status === "suspended") {
-                    setNotifications(prev => prev.filter(n => n.notificationId !== data.payload.notification.notificationId))
+                    setNotifications(prev => prev?.filter(n => n.notificationId !== data.payload.notification.notificationId) || [])
                 }
             }
         })
@@ -63,12 +64,9 @@ export function NotificationProvider({ children }) {
             const activeNotifications = notificationsResponse?.notifications?.filter(
                 (notif) => notif.status === 'active'
             )
+
             setNotifications(activeNotifications)
             setHasMore(notificationsResponse?.notifications?.length == 20)
-
-            console.log(notificationsResponse.notifications)
-
-
 
             const unreadCount = activeNotifications?.filter(n => n.isRead === 0).length || 0
             userStatsDispatch({ type: 'SET_STATS', payload: { unreadNotifications: unreadCount } })

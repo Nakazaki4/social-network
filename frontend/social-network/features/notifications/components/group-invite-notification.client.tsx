@@ -12,9 +12,10 @@ import { useAuth } from '@/providers/authProvider'
 export function GroupInviteNotification({ notification, onMarkAsRead }: NotificationProps) {
   const { user } = useAuth()
   const [group, setGroup] = useState<GroupType>(null)
-  const [requestHandled, setRequestHandled] = useState(false)
+  const [isRequestHandeled, setIsRequesHandeled] = useState(false)
   const [isRead, setIsRead] = useState(notification.isRead == 1)
   const router = useRouter()
+
 
   useEffect(() => {
     const fetchGroup = async () => {
@@ -24,14 +25,20 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
           : `/api/v1/groups/${notification.referenceId}`
 
         const response = await http.get<GroupType>(url)
+        console.log(response)
         setGroup(response)
+        if (response.memberStatus == 'declined' || response.memberStatus == 'accepted') {
+          setIsRequesHandeled(true)
+        } else {
+          setIsRequesHandeled(false)
+        }
       } catch (error) {
         console.error('Failed to fetch group:', error)
       }
     }
 
     fetchGroup()
-  }, [notification.referenceId, notification.actorId, notification.type])
+  }, [notification])
 
   const handleClick = () => {
     if (!isRead && onMarkAsRead) {
@@ -55,7 +62,7 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
       }
 
       await http.post(`/api/v1/groups/${notification.referenceId}/members/${targetUserId}/accept`)
-      setRequestHandled(true)
+      setIsRequesHandeled(true)
     } catch (error) {
       console.error('Failed to accept invitation:', error)
     }
@@ -72,7 +79,7 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
       }
 
       await http.post(`/api/v1/groups/${notification.referenceId}/members/${targetUserId}/decline`)
-      setRequestHandled(true)
+      setIsRequesHandeled(true)
     } catch (error) {
       console.error('Failed to decline invitation:', error)
     }
@@ -113,11 +120,11 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
         <div className={styles.actionButtons}>
           <button className={styles.acceptButton}
             onClick={acceptInvitation}
-            disabled={group.memberStatus !== 'pending' || requestHandled}
+            disabled={isRequestHandeled}
           >✓ Accept</button>
           <button className={styles.declineButton}
             onClick={declineInvitation}
-            disabled={group.memberStatus !== 'pending' || requestHandled}
+            disabled={isRequestHandeled}
           >× Decline</button>
         </div>
       </div>

@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation'
 export function EventNotification({ notification, onMarkAsRead }: NotificationProps) {
   const [event, setEvent] = useState<EventType>(null)
   const [isRead, setIsRead] = useState(notification.isRead == 1)
+  const [groupId, setGroupId] = useState(0)
   const router = useRouter()
 
   const getReferenceEvent = async () => {
@@ -23,6 +24,7 @@ export function EventNotification({ notification, onMarkAsRead }: NotificationPr
 
       const eventResponse = await http.get<EventType>(`/api/v1/groups/${groupIdResponse.group_id}/events/${notification.referenceId}`)
       setEvent(eventResponse)
+      setGroupId(groupIdResponse.group_id)
     } catch (error) {
       console.error('Failed to fetch event:', error)
     }
@@ -38,8 +40,8 @@ export function EventNotification({ notification, onMarkAsRead }: NotificationPr
       onMarkAsRead(notification.notificationId)
     }
 
-    if (notification.referenceId && event?.groupId) {
-      router.push(`/groups/${event.groupId}`)
+    if (event) {
+      router.push(`/groups/${groupId}/posts`)
     }
   }
 

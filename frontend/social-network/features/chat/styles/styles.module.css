@@ -5,7 +5,7 @@
     border: 1px solid var(--gray-200);
     display: flex;
     flex-direction: column;
-    padding: 32px;
+    padding: 8px;
     height: calc(100vh - 200px);
     max-height: calc(100vh - 020px);
     min-height: 400px;
@@ -21,17 +21,17 @@
 .closeAll {
     background: none;
     border: none;
+    color: #8a63d2;
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
-    padding: 6px 12px;
-    border-radius: 6px;
-    transition: background-color 0.15s;
-    font-size: 14px;
-    color: var(--gray-600);
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.2s;
 }
 
 .closeAll:hover {
-    background-color: var(--gray-100);
-    color: var(--gray-900);
+    background: #f3f4f6;
 }
 
 .header {
@@ -41,8 +41,8 @@
     border-bottom: 1px solid var(--gray-200);
     font-weight: 500;
     color: var(--gray-900);
-    margin-bottom: 16px;
     padding-bottom: 16px;
+    display: flex;
 }
 
 .scrollArea {

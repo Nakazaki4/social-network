@@ -14,12 +14,9 @@ export function ChatSection() {
     return (
         <div className={styles.wrapper}>
             <div className={styles.header}>
-                <div className={styles.banner}>
-                    <MessageSquareIcon />
-                    <h2>Your chats</h2>
-                </div>
+                <h3>Conversations</h3>
                 <button className={styles.closeAll} onClick={handleCloseAll}>
-                    <CloseIcon />
+                    Close all
                 </button>
             </div>
             <div className={styles.scrollArea}>
