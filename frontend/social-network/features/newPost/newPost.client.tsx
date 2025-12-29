@@ -1,7 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import styles from './styles.module.css';
-import { ImageIcon } from '@/components/ui/icons';
 import { postsService } from './postsService';
 import type { PrivacyLevel } from './types';
 import { useAuth } from '@/providers/authProvider';

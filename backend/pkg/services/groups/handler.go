@@ -119,6 +119,14 @@ func GetGroupMembers(w http.ResponseWriter, r *http.Request) {
 	GetGroupMembersHttp(w, response)
 }
 
+func CheckGroupMembers(w http.ResponseWriter, r *http.Request) {
+	var response checkGroupMembersResponseJson
+	if !IsGroupMembers(w, r, &response, "checkGroupMembers handler") {
+		return
+	}
+	IsGroupMembersHttp(w, response)
+}
+
 func DeleteGroup(w http.ResponseWriter, r *http.Request) {
 	var response DeleteGroupResponseJson
 	if !DeleteGroupService(w, r, &response, "GetGroupMembers handler") {

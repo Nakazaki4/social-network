@@ -7,13 +7,29 @@ import styles from '@/features/group_page/styles.module.css'
 export default async function GroupLayout({ children, params }: { children: ReactNode, params: Promise<{ id: string }> }) {
     const { id } = await params;
     const groupId = Number(id)
-    const group = await GroupService.getGroup(groupId);
+    try {
+        const group = await GroupService.getGroup(groupId);
+        const IsMembers = await GroupService.checkIsMember(groupId)
+        if (IsMembers) {
+            return (
+                <div className={styles.group_card}>
+                    <GroupPageServer group={group} />
+                    <TabbedNavigation id={id} eventCount={group.events.length} memberscount={group.memberCount} />
+                    {children}
+                </div>
+            );
 
-    return (
-        <div className={styles.group_card}>
-            <GroupPageServer group={group} />
-            <TabbedNavigation id={id} eventCount={group.events.length} memberscount={group.memberCount} />
-            {children}
-        </div>
-    );
+        } else {
+            return (
+                <div className={styles.group_card}>
+                    <GroupPageServer group={group} />
+
+                </div>
+            );
+        }
+
+    } catch {
+        return <p> ikhan </p>
+    }
+
 }

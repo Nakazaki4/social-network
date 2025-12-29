@@ -115,6 +115,12 @@ type ListGroupMembersResponseJson struct {
 	Members []GroupMemberJson `json:"members"`
 }
 
+type checkGroupMembersResponseJson struct {
+	Message bool `json:"message"`
+}
+
+
+
 type GroupMemberJson struct {
 	UserId   int64  `json:"user_id"`
 	FullName string `json:"full_name"`

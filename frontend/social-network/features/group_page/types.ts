@@ -34,6 +34,11 @@ export type RsvpResponse = {
   message: string;
 };
 
+export type IsmemebrResponse = {
+    message: boolean;
+};
+
+
 
 export type EventRsvpResponse = {
   going_count: number;

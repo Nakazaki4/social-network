@@ -41,6 +41,12 @@ func HandleCreatePost(w http.ResponseWriter, r *http.Request) {
 		utils.BadRequest(w, "Group ID is required for group posts", utils.ErrorTypeAlert)
 		return
 	}
+	if req.Privacy == PrivacyGroup && req.GroupID != nil {
+		if !canCreatePost(userID, req.GroupID) {
+			utils.BadRequest(w, "You are NOT a member", utils.ErrorTypeAlert)
+			return
+		}
+	}
 	// Validate restricted post
 	if req.Privacy == PrivacyRestricted && len(req.AllowedList) == 0 {
 		utils.BadRequest(w, "Allowed list is required for restricted posts", utils.ErrorTypeAlert)
