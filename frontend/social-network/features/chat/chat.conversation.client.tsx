@@ -247,7 +247,7 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
         async (chatMessage) => {
             try {
                 setIsLoading(true)
-                
+
                 const resp = await chatService.sendChatMessage(chatMessage, chatId);
                 if (!resp) return
                 const chatMessageResponse = {
@@ -326,7 +326,7 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
         <div className={styles.chatContainer}>
             <div className={styles.chatHeader}>
                 <AvatarHolder avatarId={user.avatarId} size={48} />
-                <span 
+                <span
                     className={styles.userName}
                     onClick={() => router.push(`/profile/${user.userId}`)}
                 >
@@ -355,6 +355,19 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
             <div className={styles.typingContainer}>
                 <TypingIndicator isTyping={isTyping} user={user} />
             </div>
+            {emojiOpen && (
+                <div ref={emojiRef} className={styles.emojiPalette}>
+                    {emojis.map(e => (
+                        <button
+                            key={e}
+                            type="button"
+                            onClick={() => insertEmoji(e)}
+                        >
+                            {e}
+                        </button>
+                    ))}
+                </div>
+            )}
             <form className={styles.chatInputContainer} onSubmit={handleSubmit}>
                 <input
                     type="text"
@@ -372,19 +385,6 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
                 </button>
             </form>
 
-            {emojiOpen && (
-                <div ref={emojiRef} className={styles.emojiPalette}>
-                    {emojis.map(e => (
-                        <button
-                            key={e}
-                            type="button"
-                            onClick={() => insertEmoji(e)}
-                        >
-                            {e}
-                        </button>
-                    ))}
-                </div>
-            )}
         </div>
     );
 }
