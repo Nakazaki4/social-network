@@ -43,7 +43,6 @@ export function PostModal({ postId, isOpen, onClose }: PostModalProps) {
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <h3>Post</h3>
           <button onClick={onClose} className={styles.closeButton}>
             ×
           </button>

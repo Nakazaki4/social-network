@@ -6,11 +6,12 @@ import { http, fetchMediaClient } from '@/libs/apiFetch'
 import { ImageIcon } from '@/components/ui/icons'
 import { PrivacySelector } from '@/components/ui/PrivacySelector'
 import { MediaUploadButton } from '@/components/ui/MediaUploadButton'
+import type { PrivacyLevel } from '@/libs/globalTypes'
 
 interface UpdatePostProps {
   postId: number
   initialContent: string
-  initialPrivacy: string
+  initialPrivacy: PrivacyLevel
   initialMediaIds?: number[]
   onClose: () => void
   onUpdate: (updatedPost: any) => void

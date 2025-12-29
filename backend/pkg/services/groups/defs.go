@@ -95,11 +95,9 @@ type JoinGroupResponseJson struct {
 
 // /api/v1/groups/:group_id/members/:user_id/accept (POST)
 type AcceptMemberResponseJson struct {
-	Message string `json:"message"`
-	GroupId int64  `json:"groupId"`
-	UserId  int64  `json:"userId"`
-	Status  string `json:"status"`
-	Role    string `json:"role"`
+	GroupId int64  `json:"groupId" db:"group_id"`
+	UserId  int64  `json:"userId" db:"user_id"`
+	Status  string `json:"status" db:"status"`
 }
 
 // /api/v1/groups/:group_id/members/:user_id/decline (POST)
@@ -187,6 +185,10 @@ type GetEventResponseJson struct {
 type EventCreatorJson struct {
 	UserId   int64  `json:"user_id"`
 	Username string `json:"username"`
+}
+
+type GetEventGroupIdResponseJson struct {
+	GroupId int64 `json:"group_id"`
 }
 
 // /api/v1/events/:event_id/rsvp (POST)

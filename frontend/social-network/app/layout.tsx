@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <head />
       <body className="app-root" suppressHydrationWarning={true}>
-        <main className="main-content">{children}</main>
+        {children}
         <Snackbar />
         <Footer />
       </body>

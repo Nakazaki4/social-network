@@ -9,25 +9,23 @@ import { MiniProfile } from '@/libs/globalTypes'
 import { useChatProviderState } from '../../providers/chatProvider'
 import { MessageSquareIcon } from '@/components/ui/icons'
 
-export function MiniProfileActions({ data }: { data: MiniProfile }) {
-  const {
-    handleOpenChat,
-  } = useChatProviderState()
+export function MiniProfileActions({ profile }: { profile: MiniProfile }) {
+  const { handleOpenChat } = useChatProviderState()
 
   const { state, dispatch } = useUserStats();
-  const isCurrentUser = state.userId != null && data?.userId != null && state.userId === data.userId;
-  const [status, setStatus] = useState<string | null>(data?.status ?? null)
-  const [followersCount, setFollowersCount] = useState(data?.stats?.followersCount ?? 0)
-  const [followingCount] = useState(data?.stats?.followingCount ?? 0)
-  const [postsCount] = useState(data?.stats?.postsCount ?? 0)
-  const [chatId, setChatId] = useState<number | null>(data?.chatId ?? null)
+  const isCurrentUser = state.userId != null && profile?.userId != null && state.userId === profile.userId;
+  const [status, setStatus] = useState<string | null>(profile?.status ?? null)
+  const [followersCount, setFollowersCount] = useState(profile?.stats?.followersCount ?? 0)
+  const [followingCount] = useState(profile?.stats?.followingCount ?? 0)
+  const [postsCount] = useState(profile?.stats?.postsCount ?? 0)
+  const [chatId, setChatId] = useState<number | null>(profile?.chatId ?? null)
   const [busy, setBusy] = useState(false)
 
   async function doFollow() {
-    if (busy || !data?.userId) return
+    if (busy || !profile?.userId) return
     setBusy(true)
     try {
-      const res = await http.post<FollowApiResponse>(`/api/v1/users/${encodeURIComponent(String(data.userId))}/follow`)
+      const res = await http.post<FollowApiResponse>(`/api/v1/users/${encodeURIComponent(String(profile.userId))}/follow`)
       if (res) {
         const newStatus = res?.status ?? null
         const newChatId = res?.chatId ?? null
@@ -48,10 +46,10 @@ export function MiniProfileActions({ data }: { data: MiniProfile }) {
   }
 
   async function doUnfollow() {
-    if (busy || !data?.userId) return
+    if (busy || !profile?.userId) return
     setBusy(true)
     try {
-      const res = await http.post<FollowApiResponse>(`/api/v1/users/${encodeURIComponent(String(data.userId))}/unfollow`)
+      const res = await http.post<FollowApiResponse>(`/api/v1/users/${encodeURIComponent(String(profile.userId))}/unfollow`)
 
       if (res) {
         const newStatus = res?.status ?? null
@@ -75,23 +73,23 @@ export function MiniProfileActions({ data }: { data: MiniProfile }) {
   function onMessage() {
     if (!chatId) return
     const user = {
-      chatId: data.chatId,
+      chatId: profile.chatId,
       role: "member",
       unreadCount: 0,
-      userId: data.userId,
+      userId: profile.userId,
       email: "",
-      firstName: data.firstName,
-      lastName: data.lastName,
+      firstName: profile.firstName,
+      lastName: profile.lastName,
       dateOfBirth: "",
-      nickname: data.nickname,
+      nickname: profile.nickname,
       aboutMe: "",
-      avatarId: data.avatarId,
+      avatarId: profile.avatarId,
       online: true,
     }
     handleOpenChat(chatId, user);
   }
 
-  if (!data) return null
+  if (!profile) return null
 
   return (
     <>
@@ -119,7 +117,7 @@ export function MiniProfileActions({ data }: { data: MiniProfile }) {
       <div className={styles.miniActionsLarge}>
         <a
           className={styles.viewProfileBtnLarge}
-          href={`/profile/${state.userId === data.userId ? '' : data.userId}`}
+          href={`/profile/${state.userId === profile.userId ? '' : profile.userId}`}
         >
           View Profile
         </a>

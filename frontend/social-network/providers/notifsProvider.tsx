@@ -3,12 +3,13 @@ import { Notification, notificationsService } from "@/features/notifications"
 import { createContext, useCallback, useContext, useEffect, useState } from "react"
 import { useAuth } from "./authProvider"
 import { useUserStats } from "./userStatsContext"
+import { chatService } from "@/features/chat"
 
 type NotificationContextType = {
     notifications: Notification[]
     loading: boolean
     hasMore: boolean
-    prependNotifications: (newNotifications: Notification) => void
+    unreadCount: number
     loadNotifications: () => Promise<void>
     loadMore: () => Promise<void>
     markAsRead: (notificationId: number) => Promise<void>
@@ -17,14 +18,43 @@ type NotificationContextType = {
 
 export const NotificationContext = createContext<NotificationContextType | null>(null)
 
-const MAX_CACHE_SIZE = 100
+const MAX_CACHE_SIZE = 21
 
 export function NotificationProvider({ children }) {
     const { user } = useAuth()
+    const [unreadCount, setUnreadCount] = useState(0)
     const [notifications, setNotifications] = useState<Notification[]>([])
     const [loading, setLoading] = useState(false)
     const [hasMore, setHasMore] = useState(true)
     const { dispatch: userStatsDispatch } = useUserStats()
+
+    useEffect(() => {
+        const onUnMount = chatService.addListener((data) => {
+            if (data.type == 'notification') {
+                console.log(data.payload.notification)
+                if (data.payload.notification.status === "active") {
+                    setNotifications(prev => {
+                        if (!prev) return [data.payload.notification]
+
+                        const filtered = prev.filter(n => n.notificationId !== data.payload.notification.notificationId)
+                        const combined = [data.payload.notification, ...filtered]
+
+                        return combined.length > MAX_CACHE_SIZE
+                            ? combined.slice(0, MAX_CACHE_SIZE)
+                            : combined
+                    })
+                }
+                if (data.payload.notification.status === "suspended") {
+                    setNotifications(prev => prev?.filter(n => n.notificationId !== data.payload.notification.notificationId) || [])
+                }
+            }
+        })
+        return onUnMount
+    }, [])
+
+    useEffect(() => {
+        setUnreadCount(notifications?.filter(n => n.isRead === 0).length || 0);
+    }, [notifications])
 
     const loadNotifications = useCallback(async () => {
         setLoading(true)
@@ -34,10 +64,9 @@ export function NotificationProvider({ children }) {
             const activeNotifications = notificationsResponse?.notifications?.filter(
                 (notif) => notif.status === 'active'
             )
+
             setNotifications(activeNotifications)
             setHasMore(notificationsResponse?.notifications?.length == 20)
-
-
 
             const unreadCount = activeNotifications?.filter(n => n.isRead === 0).length || 0
             userStatsDispatch({ type: 'SET_STATS', payload: { unreadNotifications: unreadCount } })
@@ -68,7 +97,7 @@ export function NotificationProvider({ children }) {
 
             const response = await notificationsService.getNotifications(20, lastId)
 
-            if (response.notifications.length > 0) {
+            if (response?.notifications?.length > 0) {
                 const activeNotifications = response.notifications.filter(
                     (notif) => notif.status === 'active'
                 )
@@ -129,42 +158,11 @@ export function NotificationProvider({ children }) {
         }
     }, [notifications, userStatsDispatch])
 
-    const prependNotifications = useCallback((newNotification: Notification) => {
-        if (newNotification.status === 'suspended') {
-            setNotifications((prev) => {
-                if (!prev) return
-                const suspended = prev.find(n => n.notificationId === newNotification.notificationId)
-                if (suspended && suspended.isRead === 0) {
-                    userStatsDispatch({ type: 'READ_NOTIFICATION' })
-                }
-                return prev.filter(n => n.notificationId !== newNotification.notificationId)
-            })
-            return
-        }
-
-        setNotifications((prev) => {
-            if (!prev) return
-            const exists = prev.some(n => n.notificationId === newNotification.notificationId)
-            if (exists) {
-                return prev
-            }
-
-            const combined = [newNotification, ...prev]
-            return combined.length > MAX_CACHE_SIZE
-                ? combined.slice(0, MAX_CACHE_SIZE)
-                : combined
-        })
-
-        if (newNotification.isRead === 0) {
-            userStatsDispatch({ type: 'NEW_NOTIFICATION' })
-        }
-    }, [userStatsDispatch])
-
     const value: NotificationContextType = {
         notifications,
         loading,
         hasMore,
-        prependNotifications,
+        unreadCount,
         loadNotifications,
         loadMore,
         markAsRead,

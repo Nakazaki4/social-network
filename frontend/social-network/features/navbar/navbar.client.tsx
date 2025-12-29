@@ -4,11 +4,12 @@ import styles from './styles.module.css';
 import AvatarHolder from '@/components/ui/avatar_holder/avatarholder.client';
 import { useState, useRef, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { SettingsIcon, ProfileIcon, LogoutIcon, HomeIcon, GroupsIcon, SearchIcon } from '@/components/ui/icons';
+import { SettingsIcon, ProfileIcon, LogoutIcon, HomeIcon, GroupsIcon, SearchIcon, MessageSquareIcon } from '@/components/ui/icons';
 import { http } from '@/libs/apiFetch';
 import { useAuth } from '@/providers/authProvider';
 import { ShowSnackbar } from '@/components/ui/snackbar/snackbar';
 import { useUserStats } from '@/providers/userStatsContext';
+import { ChatSection } from '../chat';
 
 export function NavProfile() {
   const router = useRouter();
@@ -111,12 +112,27 @@ export function NavProfile() {
 export default function NavbarCenter() {
   const router = useRouter();
   const pathname = usePathname();
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const chatRef = useRef<HTMLDivElement>(null);
 
   const navigateIfDifferent = (route: string) => {
     if (pathname !== route) {
       router.push(route);
     }
   };
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (chatRef.current && !chatRef.current.contains(event.target as Node)) {
+        setIsChatOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   return (
     <div className={styles.navbarCenter}>
@@ -144,6 +160,21 @@ export default function NavbarCenter() {
         <GroupsIcon />
         <span>Groups</span>
       </button>
+
+      <div ref={chatRef} style={{ position: 'relative' }} className={styles.chatButtonWrapper}>
+        <button
+          onClick={() => setIsChatOpen(!isChatOpen)}
+          className={`${styles.navLink} ${isChatOpen ? styles.active : ""}`}
+        >
+          <MessageSquareIcon />
+          <span>Chat</span>
+        </button>
+        {isChatOpen && (
+          <div className={styles.chatPopout}>
+            <ChatSection />
+          </div>
+        )}
+      </div>
 
     </div>
   );

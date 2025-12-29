@@ -40,11 +40,11 @@ export function ProfileSettings({ profile }: { profile: ProfileAPIResponse }) {
 
     try {
       const updateData: any = {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        nickname: formData.nickname,
-        email: formData.email,
-        aboutMe: formData.aboutMe,
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        nickname: formData.nickname.trim(),
+        email: formData.email.trim(),
+        aboutMe: formData.aboutMe.trim(),
         dateOfBirth: formData.dateOfBirth,
         avatarId: formData.avatarId,
       };
@@ -60,12 +60,7 @@ export function ProfileSettings({ profile }: { profile: ProfileAPIResponse }) {
         dispatch({ type: 'SET_AVATAR_ID', payload: formData.avatarId });
 
         // Clear password fields after successful update
-        setFormData(prev => ({
-          ...prev,
-          currentPassword: '',
-          newPassword: '',
-          confirmPassword: ''
-        }));
+        setFormData(updateData);
 
         // Update auth provider with new email
         if (user) {
@@ -211,7 +206,7 @@ export function ProfileSettings({ profile }: { profile: ProfileAPIResponse }) {
         <div className={styles.field}>
           <label>Email Address</label>
           <input
-            type="email"
+            type="text"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             required

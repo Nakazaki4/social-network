@@ -327,28 +327,39 @@ func SelectFollows(follower, followed int64) (bool, error) {
 	return exist, err
 }
 
+func SelectEventGroupId(eventId int64, response *GetEventGroupIdResponseJson) error {
+	err := config.DB.QueryRow(SELECT_GROUP_ID_BY_EVENT_ID, eventId).Scan(&response.GroupId)
+	if err != nil {
+		utils.SQLiteErrorTarget(err, SELECT_GROUP_ID_BY_EVENT_ID)
+		return err
+	}
+	return nil
+}
+
 func SelectGoupEvent(groupId, eventId, userId int64, e *GetEventResponseJson) error {
+	var firstName, lastName string
 	err := config.DB.QueryRow(SELECT_EVENT_BY_ID,
 		eventId,
 		groupId,
-		userId,
 	).Scan(
 		&e.EventId,
 		&e.GroupId,
+		&e.CreatedBy.UserId,
 		&e.Title,
 		&e.Description,
 		&e.Location,
 		&e.StartAt,
 		&e.EndAt,
 		&e.CreatedAt,
-		&e.CreatedBy.UserId,
-		&e.CreatedBy.Username,
+		&firstName,
+		&lastName,
 	)
 	if err != nil {
 		utils.SQLiteErrorTarget(err, SELECT_EVENT_BY_ID)
 		return err
 	}
-	return err
+	e.CreatedBy.Username = firstName + " " + lastName
+	return nil
 }
 
 func SelectAllGoupEvent(groupId int64, l *ListEventsResponseJson) error {
@@ -585,7 +596,6 @@ func UpdateMemberStatusAccepted(chatId, groupId, userId int64, a *AcceptMemberRe
 			&a.GroupId,
 			&a.UserId,
 			&a.Status,
-			&a.Role,
 		)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, UPDATE_GROUP_MEMBER_STATUS)
@@ -611,9 +621,9 @@ func UpdateMemberStatusAccepted(chatId, groupId, userId int64, a *AcceptMemberRe
 func UpdateMemberStatusDeclined(groupId, userId int64, d *DeclineMemberResponseJson) error {
 	return database.WrapWithTransaction(func(tx *sql.Tx) error {
 		err := tx.QueryRow(UPDATE_GROUP_MEMBER_STATUS,
+			"declined",
 			groupId,
 			userId,
-			"declined",
 		).Scan(
 			&d.GroupId,
 			&d.UserId,

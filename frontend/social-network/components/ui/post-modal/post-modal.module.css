@@ -4,74 +4,64 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
-  padding: 20px;
+  z-index: 9999;
+  padding: var(--spacing-xl);
 }
 
 .modal {
-  background: white;
+  max-width: 600px;
   border-radius: 12px;
   width: 100%;
-  max-width: 600px;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
 }
 
 .header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-.header h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: #333;
+  padding: var(--spacing-lg) var(--spacing-xl);
 }
 
 .closeButton {
   background: none;
   border: none;
-  font-size: 32px;
+  font-size: 2rem;
   cursor: pointer;
-  color: #666;
+  color: var(--white);
   padding: 0;
   width: 32px;
   height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  transition: background-color 0.2s;
+  border-radius: var(--border-radius-full);
+  transition: all var(--transition-fast);
 }
 
 .closeButton:hover {
-  background-color: #f0f0f0;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: var(--white);
 }
 
 .content {
-  overflow-y: auto;
   flex: 1;
   padding: 0;
 }
 
 .loading {
-  padding: 40px;
+  padding: var(--spacing-2xl);
   text-align: center;
-  color: #666;
+  color: var(--gray-600);
 }
 
 .error {
-  padding: 40px;
+  padding: var(--spacing-2xl);
   text-align: center;
   color: #d32f2f;
 }

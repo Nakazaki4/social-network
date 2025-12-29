@@ -17,7 +17,7 @@ export function FollowButton({ targetUserId, initialStatus, isPrivate = false }:
     const { incrementFollowers, decrementFollowers } = useProfileStats();
 
     const handleFollow = async () => {
-        if (status == 'follow' || !status) {
+        if (!status) {
             const previousStatus = status
             const nextState = isPrivate ? 'pending' : 'accepted';
             setStatus(nextState);
@@ -32,7 +32,7 @@ export function FollowButton({ targetUserId, initialStatus, isPrivate = false }:
             }
         } else {
             const previousStatus = status
-            setStatus('follow');
+            setStatus(null);
 
             unfollowPerson(targetUserId).catch(() => {
                 setStatus(previousStatus)

@@ -49,7 +49,6 @@ func PostAcceptInvite(w http.ResponseWriter, r *http.Request) {
 	if !MemberStatusAccepted(w, r, groupId, userId, "accepted", &response, "PostAcceptInvite handler") {
 		return
 	}
-	response.Message = "User has been added to the group."
 	utils.WriteSuccess(w, http.StatusOK, response)
 }
 
@@ -184,4 +183,16 @@ func GetGroupEvents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	GetEventsInfoHttp(w, response)
+}
+
+func GetEventGroupId(w http.ResponseWriter, r *http.Request) {
+	var response GetEventGroupIdResponseJson
+	eventId := utils.GetWildCardValue(w, r, "event_id")
+	err := SelectEventGroupId(eventId, &response)
+	if err != nil {
+		utils.BackendErrorTarget(err, "GetEventGroupId handler")
+		utils.IdentifySqlError(w, err)
+		return
+	}
+	utils.WriteSuccess(w, http.StatusOK, response)
 }
