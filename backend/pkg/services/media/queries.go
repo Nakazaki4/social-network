@@ -78,7 +78,7 @@ const (
 	`
 
 	QUERY_GET_POST_VISIBILITY_FROM_POST_MEDIA = `
-		SELECT p.id, p.privacy, p.author_id 
+		SELECT p.id, p.privacy, p.author_id, p.group_id
 		FROM posts p 
 		JOIN post_media pm ON p.id = pm.post_id 
 		WHERE pm.media_id = ?

@@ -8,7 +8,6 @@ export default async function GroupsPage() {
     GroupService.getOthersGroups(10, 0)
    
   ]);
- // console.log("this is just a test for group ",group)
   return (
     
     <GroupsPageClient 

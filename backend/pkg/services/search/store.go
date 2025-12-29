@@ -2,8 +2,6 @@ package search
 
 import (
 	"database/sql"
-	"fmt"
-
 	"social/pkg/config"
 	"social/pkg/utils"
 )
@@ -92,7 +90,7 @@ func SearchGroups(q string, userId int64) ([]any, error) {
 	var results []any
 	for rows.Next() {
 		var res GroupSearchResult
-		
+
 		err := rows.Scan(&res.ID, &res.Name, &res.Description, &res.AvatarId, &res.CreatorId)
 		if err != nil {
 			utils.SQLiteErrorTarget(err, "searchGroups (scan)")
@@ -116,7 +114,6 @@ func SearchGroups(q string, userId int64) ([]any, error) {
 
 		results = append(results, res)
 	}
-	fmt.Println("this is inside", results)
 	return results, nil
 }
 
@@ -141,16 +138,18 @@ func SearchPosts(q string, searcherID int64) ([]any, error) {
 			JOIN users u ON p.author_id = u.id
 			LEFT JOIN follows f ON p.author_id = f.followed_id AND f.follower_id = ? AND f.status = 'accepted'
 			LEFT JOIN post_allowed_viewers pav ON p.id = pav.post_id AND pav.user_id = ?
+			LEFT JOIN group_members gm ON p.group_id = gm.group_id AND gm.user_id = ? AND gm.status = 'accepted'
 			WHERE (
 				p.privacy = 'public'
 				OR p.author_id = ?
 				OR (p.privacy = 'followers' AND f.follower_id IS NOT NULL)
 				OR (p.privacy = 'private' AND pav.user_id IS NOT NULL)
+				OR (p.privacy = 'group' AND gm.user_id IS NOT NULL)
 			)
 			GROUP BY p.id
 			ORDER BY p.created_at DESC
 			LIMIT 10`
-		args = []interface{}{searcherID, searcherID, searcherID}
+		args = []interface{}{searcherID, searcherID, searcherID, searcherID}
 	} else {
 		contentSearch := "%" + q + "%"
 		query = QUERY_GET_SEARCH_POST

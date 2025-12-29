@@ -20,7 +20,7 @@ export function Search() {
   const [allPosts, setAllPosts] = useState<Post[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState<'users' | 'groups' | 'posts'>('users')
-  const debouncedQuery = useDebounce(searchQuery, 200)
+  const debouncedQuery = useDebounce(searchQuery, 300)
   const router = useRouter()
 
   const handleJoinGroup = async (groupId: number) => {
@@ -54,9 +54,9 @@ export function Search() {
     loadAllData()
   }, [])
 
-  // Fetch data for the active tab when search query changes
+
   useEffect(() => {
-    // If search query is empty, reload all initial data
+
     if (!debouncedQuery) {
       const loadAllData = async () => {
         try {
@@ -99,7 +99,7 @@ export function Search() {
   }, [debouncedQuery, activeTab])
 
 
-  // Set up post update/delete listeners
+
   useEffect(() => {
     const handleUpdatePost = (event: CustomEvent) => {
       const { postId, ...updates } = event.detail
@@ -122,7 +122,7 @@ export function Search() {
     }
   }, [])
 
-  // Filter out current user from results
+
   const filteredUsers = allUsers.filter(searchUser => {
     if (user && searchUser.userId === Number(user.userId)) return false
     return true

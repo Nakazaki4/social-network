@@ -321,3 +321,12 @@
   color: #6b7280;
   font-size: 14px;
 }
+
+
+.no_more_posts {
+  text-align: center;
+  padding: 30px;
+  color: #666;
+  font-size: 14px;
+  font-style: italic;
+}
