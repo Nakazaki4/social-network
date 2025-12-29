@@ -9,7 +9,7 @@ import (
 
 func HandleSearch(w http.ResponseWriter, r *http.Request) {
 	userID := utils.GetUserIdFromContext(r)
-
+	page := utils.GetQuerryPramInt(r, "page")
 	q := r.URL.Query().Get("q")
 	q = strings.Trim(q, " ")
 
@@ -19,7 +19,7 @@ func HandleSearch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	results, err := GetSearchResults(userID, q, searchType)
+	results, err := GetSearchResults(userID, q, searchType, page)
 	if err != nil {
 		utils.InternalServerError(w)
 		return
