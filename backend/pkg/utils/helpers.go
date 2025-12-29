@@ -18,7 +18,7 @@ import (
 
 func IdentifySqlError(w http.ResponseWriter, err error) {
 	if errors.Is(err, sql.ErrNoRows) {
-		BadRequest(w, "Record not found", "alert")
+		NotFoundError(w, "The requested item was not found.")
 		return
 	}
 	var sqliteErr sqlite3.Error
@@ -28,7 +28,7 @@ func IdentifySqlError(w http.ResponseWriter, err error) {
 			BadRequest(w, getDuplicatedColumn(err.Error()), "alert")
 			return
 		case sqlite3.ErrConstraintForeignKey:
-			BadRequest(w, "Cannot perform this action: linked data exists", "alert")
+			BadRequest(w, "This action cannot be completed because it would affect related data.", "alert")
 			return
 		}
 	}
@@ -39,7 +39,7 @@ func getDuplicatedColumn(errStr string) string {
 	const prefix = "UNIQUE constraint failed: "
 	field := strings.TrimPrefix(errStr, prefix)
 	parts := strings.Split(field, ".")
-	return parts[len(parts)-1] + "already Exists"
+	return parts[len(parts)-1] + " already exists."
 }
 
 func GetQuerryPramInt(r *http.Request, key string) int64 {
@@ -77,7 +77,7 @@ func GetWildCardValue(w http.ResponseWriter, r *http.Request, key string) int64 
 	wildCard, err := strconv.ParseInt(slug, 10, 64)
 	if err != nil {
 		BackendErrorTarget(err, "UserContext")
-		NotFoundError(w, "not found")
+		NotFoundError(w, "The requested resource was not found.")
 		return -1
 	}
 	return wildCard

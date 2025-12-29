@@ -2,7 +2,6 @@ package notifications
 
 import (
 	"net/http"
-
 	"social/pkg/utils"
 )
 
@@ -14,7 +13,7 @@ func NotifMiddleware(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if !ok {
-			utils.Unauthorized(w, "can't mark the selected notification as read")
+			utils.ForbiddenError(w, "You don't have permission to mark this notification as read.")
 			return
 		}
 		next(w, r)

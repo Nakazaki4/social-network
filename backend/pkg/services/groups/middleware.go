@@ -13,11 +13,11 @@ func IsGroupOwner(next http.HandlerFunc) http.HandlerFunc {
 		check, err := SelectGroupOwner(groupId, userId)
 		if err != nil {
 			utils.BackendErrorTarget(err, "is group owner")
-			utils.ForbiddenError(w, "you must be the owner of the group")
+			utils.ForbiddenError(w, "You must be the owner of this group.")
 			return
 		}
 		if !check {
-			utils.ForbiddenError(w, "you must be the owner of the group")
+			utils.ForbiddenError(w, "You must be the owner of this group.")
 			return
 		}
 		next(w, r)
@@ -29,7 +29,7 @@ func InvitationAvailable(next http.HandlerFunc) http.HandlerFunc {
 		userId := utils.GetUserIdFromContext(r)
 		targetId := utils.GetWildCardValue(w, r, "user_id")
 		if userId == targetId {
-			utils.BadRequest(w, "u cannot invite yourself", "alert")
+			utils.BadRequest(w, "You cannot invite yourself to the group.", "alert")
 			return
 		}
 		groupId := utils.GetWildCardValue(w, r, "group_id")
@@ -40,7 +40,7 @@ func InvitationAvailable(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if check {
-			utils.ForbiddenError(w, "you cant invite a member of the group")
+			utils.ForbiddenError(w, "You can't invite existing group members.")
 			return
 		}
 		next(w, r)
@@ -59,7 +59,7 @@ func IsNotMemeber(next http.HandlerFunc) http.HandlerFunc {
 		}
 		if check {
 			utils.BackendErrorTarget(err, "you are already a member")
-			utils.ForbiddenError(w, "you are already a member")
+			utils.ForbiddenError(w, "You are already a member of this group.")
 			return
 		}
 		next(w, r)
@@ -78,7 +78,7 @@ func IsMemeber(next http.HandlerFunc) http.HandlerFunc {
 		}
 		if !check {
 			utils.BackendErrorTarget(err, "you are not a member")
-			utils.ForbiddenError(w, "you are not a member")
+			utils.ForbiddenError(w, "You are not a member of this group.")
 			return
 		}
 		next(w, r)
@@ -98,7 +98,7 @@ func AcceptOrDecline(next http.HandlerFunc) http.HandlerFunc {
 		}
 		if !check {
 			utils.BackendErrorTarget(err, "you are already a member")
-			utils.ForbiddenError(w, "you are already a member")
+			utils.ForbiddenError(w, "You are already a member of this group.")
 			return
 		}
 		check, err = SelectGroupOwner(groupId, userId)
@@ -109,7 +109,7 @@ func AcceptOrDecline(next http.HandlerFunc) http.HandlerFunc {
 		}
 		if !check && (userId != targetId) {
 			utils.BackendErrorTarget(err, "not targetd or owner")
-			utils.ForbiddenError(w, "you must be the owner of the group")
+			utils.ForbiddenError(w, "You must be the owner of this group.")
 			return
 		}
 		next(w, r)

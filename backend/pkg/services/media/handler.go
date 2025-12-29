@@ -142,7 +142,7 @@ func HandleDeleteMedia(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if strings.Contains(err.Error(), "forbidden") {
-			utils.Unauthorized(w, "You do not have permission to delete this media.")
+			utils.ForbiddenError(w, "You don't have permission to delete this media.")
 			return
 		}
 		utils.SQLiteErrorTarget(err, "handleDeleteMedia (DeleteMedia)")

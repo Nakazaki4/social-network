@@ -70,7 +70,7 @@ func HandleMarkNotifAsRead(w http.ResponseWriter, r *http.Request) {
 	err = MarkNotificationRead(userID, int64(notifID))
 	if err != nil {
 		if err == sql.ErrNoRows {
-			utils.NotFoundError(w, "There's No Such Notification")
+			utils.NotFoundError(w, "The notification was not found.")
 			return
 		}
 		utils.InternalServerError(w)

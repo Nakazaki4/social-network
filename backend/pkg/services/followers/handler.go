@@ -12,12 +12,14 @@ func FollowHandler(w http.ResponseWriter, r *http.Request) {
 	targetUserId := utils.GetWildCardValue(w, r, "user_id")
 	err := followUser(userId, targetUserId)
 	if err != nil {
-		utils.IdentifySqlError(w, err)
+		utils.BackendErrorTarget(err, "FollowUserHandler")
+		utils.BadRequest(w, "Unable to follow this user. Please try again.", "alert")
 		return
 	}
 	chatId, err := createChatId(userId, targetUserId)
 	if err != nil {
-		utils.IdentifySqlError(w, err)
+		utils.BackendErrorTarget(err, "FollowUserHandler - createChatId")
+		utils.InternalServerError(w)
 		return
 	}
 
@@ -33,17 +35,20 @@ func UnfollowHandler(w http.ResponseWriter, r *http.Request) {
 	targetUserId := utils.GetWildCardValue(w, r, "user_id")
 	err := unfollowUser(userId, targetUserId)
 	if err != nil {
-		utils.IdentifySqlError(w, err)
+		utils.BackendErrorTarget(err, "UnfollowUserHandler")
+		utils.BadRequest(w, "Unable to unfollow this user. Please try again.", "alert")
 		return
 	}
 	err = suspendChatId(userId, targetUserId)
 	if err != nil {
-		utils.IdentifySqlError(w, err)
+		utils.BackendErrorTarget(err, "UnfollowUserHandler - suspendChatId")
+		utils.InternalServerError(w)
 		return
 	}
 	chatId, err := SelectSharedChat(userId, targetUserId)
 	if err != nil {
-		utils.IdentifySqlError(w, err)
+		utils.BackendErrorTarget(err, "UnfollowUserHandler - SelectSharedChat")
+		utils.InternalServerError(w)
 		return
 	}
 	socket.WSManger.UpdateChats(userId)
@@ -99,7 +104,8 @@ func AcceptFollowHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	chatId, err := createChatId(targetUserId, userId)
 	if err != nil {
-		utils.IdentifySqlError(w, err)
+		utils.BackendErrorTarget(err, "AcceptFollowRequestHandler")
+		utils.InternalServerError(w)
 		return
 	}
 	acceptFollowResponse(w, r, chatId)
@@ -116,7 +122,8 @@ func DeclineFollowHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	chatId, err := SelectSharedChat(userId, targetUserId)
 	if err != nil {
-		utils.IdentifySqlError(w, err)
+		utils.BackendErrorTarget(err, "DeclineFollowRequestHandler")
+		utils.InternalServerError(w)
 		return
 	}
 	declineFollowResponse(w, r, chatId)

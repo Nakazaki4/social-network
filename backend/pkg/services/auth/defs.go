@@ -123,7 +123,7 @@ func (v *RegisterRequestJson) Validate() (bool, string) {
 		return false, str
 	}
 	if !utils.DateValidation(v.DateOfBirth) {
-		return false, "invalid Date"
+		return false, "Invalid birth date format."
 	}
 	if v.Nickname != nil && *v.Nickname != "" {
 		if ok, str := utils.FirstNameLastName(*v.Nickname); !ok {

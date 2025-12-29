@@ -250,7 +250,7 @@ func (v *CreateEventRequestJson) Validate() (bool, string) {
 
 func (v *RSVPRequestJson) Validate() (bool, string) {
 	if !utils.OptionValidation(v.Option) {
-		return false, "invalid option"
+		return false, "Invalid RSVP option. Please choose: going or not_going."
 	}
 	return true, "OK"
 }

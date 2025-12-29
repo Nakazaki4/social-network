@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"database/sql"
+	"errors"
 	"net/http"
 	"time"
 
@@ -123,13 +125,17 @@ func LogoutUserAccount(w http.ResponseWriter, r *http.Request, context string) b
 	session, err := utils.GetUserSession(w, r)
 	if err != nil {
 		utils.BackendErrorTarget(err, "UserContext")
-		utils.Unauthorized(w, "session value is empty")
+		utils.Unauthorized(w, "Your session has expired. Please log in again.")
 		return false
 	}
 	err = DeleteUserSessionBySessionToken(session, userId)
 	if err != nil {
 		utils.BackendErrorTarget(err, context)
-		utils.IdentifySqlError(w, err)
+		if errors.Is(err, sql.ErrNoRows) {
+			utils.BadRequest(w, "Session not found or already logged out.", "alert")
+		} else {
+			utils.InternalServerError(w)
+		}
 		return false
 	}
 
@@ -169,7 +175,7 @@ func GetUserSession(w http.ResponseWriter, r *http.Request, response *SessionRes
 	session, err := utils.GetUserSession(w, r)
 	if err != nil {
 		utils.BackendErrorTarget(err, "UserContext")
-		utils.Unauthorized(w, "session value is empty")
+		utils.Unauthorized(w, "Your session has expired. Please log in again.")
 		return false
 	}
 	err = SelectUserSessionById(response, session, userId)
@@ -190,7 +196,7 @@ func GetUserSessions(w http.ResponseWriter, r *http.Request, response *SessionsR
 	session, err := utils.GetUserSession(w, r)
 	if err != nil {
 		utils.BackendErrorTarget(err, "UserContext")
-		utils.Unauthorized(w, "session value is empty")
+		utils.Unauthorized(w, "Your session has expired. Please log in again.")
 		return false
 	}
 	err = SelectUserSessionsById(response, session, userId)
@@ -214,7 +220,11 @@ func DeleteSessionBySessionId(w http.ResponseWriter, r *http.Request, sessionId 
 	err := DeleteUserSessionBySessionId(sessionId, userId)
 	if err != nil {
 		utils.BackendErrorTarget(err, context)
-		utils.IdentifySqlError(w, err)
+		if errors.Is(err, sql.ErrNoRows) {
+			utils.NotFoundError(w, "Session not found or already revoked.")
+		} else {
+			utils.InternalServerError(w)
+		}
 		return false
 	}
 	return true
@@ -239,13 +249,17 @@ func CheckPasswordHash(w http.ResponseWriter, body *LoginRequestJson, response *
 	userId, password_hash, err := SelectUserPasswordHash(*body)
 	if err != nil {
 		utils.BackendErrorTarget(err, context)
-		utils.IdentifySqlError(w, err)
+		if errors.Is(err, sql.ErrNoRows) {
+			utils.BadRequest(w, "Invalid credentials. Please check your email/username and password.", "alert")
+		} else {
+			utils.InternalServerError(w)
+		}
 		return false
 	}
 	response.UserId = userId
 	if !utils.CheckPasswordHash(body.Password, password_hash) {
 		utils.BackendErrorTarget(err, context)
-		utils.BadRequest(w, "wrong password", "alert")
+		utils.BadRequest(w, "Incorrect password. Please try again.", "alert")
 		return false
 	}
 	return true

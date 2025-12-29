@@ -14,12 +14,12 @@ func ChatAccessMiddleware(next http.HandlerFunc) http.HandlerFunc {
 		exist, err := SelectChatById(chatId, userId)
 		if err != nil {
 			utils.BackendErrorTarget(err, "ChatAccessMiddleware")
-			utils.ForbiddenError(w, "Access denied")
+			utils.ForbiddenError(w, "You don't have permission to access this chat.")
 			return
 		}
 		if !exist {
 			utils.BackendErrorTarget(err, "ChatAccessMiddleware")
-			utils.ForbiddenError(w, "Access denied")
+			utils.ForbiddenError(w, "You don't have permission to access this chat.")
 			return
 		}
 		next(w, r)

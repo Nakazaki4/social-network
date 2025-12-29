@@ -33,7 +33,7 @@ func HandleCreatePost(w http.ResponseWriter, r *http.Request) {
 
 	// Validate privacy
 	if !validatePrivacy(req.Privacy) {
-		utils.BadRequest(w, "Invalid privacy setting", utils.ErrorTypeAlert)
+		utils.BadRequest(w, "Invalid privacy setting. Please choose: public, private, restricted, or group.", utils.ErrorTypeAlert)
 		return
 	}
 	// Validate group post
@@ -150,11 +150,11 @@ func HandleUpdatePost(w http.ResponseWriter, r *http.Request) {
 
 	// Validate privacy
 	if req.Privacy == PrivacyGroup {
-		utils.BadRequest(w, "You cant change group post privacy setting", utils.ErrorTypeAlert)
+		utils.BadRequest(w, "You can't change the privacy setting of group posts.", utils.ErrorTypeAlert)
 		return
 	}
 	if !validatePrivacy(req.Privacy) {
-		utils.BadRequest(w, "Invalid privacy setting", utils.ErrorTypeAlert)
+		utils.BadRequest(w, "Invalid privacy setting. Please choose: public, private, restricted, or group.", utils.ErrorTypeAlert)
 		return
 	}
 

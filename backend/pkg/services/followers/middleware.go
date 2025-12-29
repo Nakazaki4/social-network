@@ -18,7 +18,7 @@ func FollowRequestMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if !isExist {
-			utils.NotFoundError(w, "the tagret user is not exist")
+			utils.NotFoundError(w, "The target user does not exist.")
 			return
 		}
 
@@ -57,7 +57,7 @@ func UnfollowRequestMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if !isExist {
-			utils.NotFoundError(w, "the tagret user is not exist")
+			utils.NotFoundError(w, "The target user does not exist.")
 			return
 		}
 
@@ -73,7 +73,7 @@ func UnfollowRequestMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 		}
 
 		if status == "" || status == "decline" {
-			utils.BadRequest(w, "You are not follower of this user.", "alert")
+			utils.BadRequest(w, "You are not a follower of this user.", "alert")
 			return
 		}
 
@@ -94,7 +94,7 @@ func FollowersFolloweesListMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if !isExist {
-			utils.NotFoundError(w, "the tagret user is not exist")
+			utils.NotFoundError(w, "The target user does not exist.")
 			return
 		}
 
@@ -105,7 +105,7 @@ func FollowersFolloweesListMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if !isPublic && status != "accepted" && userId != targetUserId {
-			utils.BadRequest(w, "This acoount is private", "alert")
+			utils.BadRequest(w, "This account is private.", "alert")
 			return
 		}
 		next(w, r)
@@ -122,7 +122,7 @@ func AcceptFollowRequestMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 		targetUserId := utils.GetWildCardValue(w, r, "user_id")
 
 		if userId == targetUserId {
-			utils.BadRequest(w, "You cannot accept an invitation from your yourself.", "alert")
+			utils.BadRequest(w, "You cannot accept your own follow request.", "alert")
 			return
 		}
 
@@ -132,7 +132,7 @@ func AcceptFollowRequestMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if !isExist {
-			utils.NotFoundError(w, "the tagret user is not exist")
+			utils.NotFoundError(w, "The target user does not exist.")
 			return
 		}
 
@@ -157,7 +157,7 @@ func DeclineFollowRequestMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 		targetUserId := utils.GetWildCardValue(w, r, "user_id")
 
 		if userId == targetUserId {
-			utils.BadRequest(w, "You cannot decline an invitation from your yourself.", "alert")
+			utils.BadRequest(w, "You cannot decline your own follow request.", "alert")
 			return
 		}
 
@@ -167,7 +167,7 @@ func DeclineFollowRequestMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if !isExist {
-			utils.NotFoundError(w, "the tagret user is not exist")
+			utils.NotFoundError(w, "The target user does not exist.")
 			return
 		}
 
@@ -178,7 +178,7 @@ func DeclineFollowRequestMiddleWare(next http.HandlerFunc) http.HandlerFunc {
 		}
 
 		if status != "pending" {
-			utils.BadRequest(w, "You cannot decline an invitation dose not exist.", "alert")
+			utils.BadRequest(w, "You cannot decline a follow request that doesn't exist.", "alert")
 			return
 		}
 		next(w, r)

@@ -29,7 +29,7 @@ func IsGroupMember(next http.HandlerFunc) http.HandlerFunc {
 		}
 
 		if !isMember {
-			utils.Unauthorized(w, "You must be a member of this group to view its feed.")
+			utils.ForbiddenError(w, "You must be a member of this group to view its feed.")
 			return
 		}
 

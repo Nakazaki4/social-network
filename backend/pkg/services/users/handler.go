@@ -63,7 +63,7 @@ func PatchProfile(w http.ResponseWriter, r *http.Request) {
 
 	// Validate user owns the profile
 	if currentUserId != profileUserId {
-		utils.Unauthorized(w, "You can only update your own profile.")
+		utils.ForbiddenError(w, "You don't have permission to update this profile.")
 		return
 	}
 
@@ -102,7 +102,7 @@ func PatchPrivacy(w http.ResponseWriter, r *http.Request) {
 	//  var currentUserId int64 = 55
 	// Validate user owns the profile
 	if currentUserId != profileUserId {
-		utils.Unauthorized(w, "You can only update your own profile privacy.")
+		utils.ForbiddenError(w, "You don't have permission to update this profile's privacy settings.")
 		return
 	}
 
@@ -157,7 +157,7 @@ func PatchPassword(w http.ResponseWriter, r *http.Request) {
 
 	// Validate user owns the profile
 	if currentUserId != profileUserId {
-		utils.Unauthorized(w, "You can only change your own password.")
+		utils.ForbiddenError(w, "You don't have permission to change this user's password.")
 		return
 	}
 
