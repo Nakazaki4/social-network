@@ -31,7 +31,6 @@ export function NotificationProvider({ children }) {
     useEffect(() => {
         const onUnMount = chatService.addListener((data) => {
             if (data.type == 'notification') {
-                // console.log(data.payload.notification)
                 if (data.payload.notification.status === "active") {
                     setNotifications(prev => {
                         if (!prev) return [data.payload.notification]

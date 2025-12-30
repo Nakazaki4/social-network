@@ -28,7 +28,6 @@ export default function GroupCardClient({ groups, onJoinGroup }: GroupCardClient
   };
 
   const handleComplete = () => {
-    // console.log('Invited users:', selectedUserIds);
     setSelectedGroupId(null);
   };
 
@@ -70,7 +69,6 @@ export default function GroupCardClient({ groups, onJoinGroup }: GroupCardClient
       <div className={styles.group_card}>
         {groups.map((group) => {
           const nextEvent = getNextEvent(group.events);
-          // console.log("group.ismember",group.status)
           return (
             <div key={group.groupId} className={styles.single_group_card}>
               <div className={styles.group_header}>

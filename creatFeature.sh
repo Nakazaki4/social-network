@@ -1,23 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Usage:
-#   ./createFeature.sh <feature-name>
-# Example:
-#   ./createFeature.sh userProfile
-#
-# Creates directory: frontend/social-network/features/<feature-name>
-# Creates files inside that directory:
-#   <feature-name>.server.tsx
-#   <feature-name>.client.tsx
-#   <feature-name>.hooks.ts
-#   <feature-name>.services.ts
-#   types.ts
-#   styles.module.css
-#   index.ts
-#
-# The filenames use the feature-name exactly as passed (no normalization).
-# Internal exported component/type names are PascalCase derived from the feature name.
 
 if [[ $# -ne 1 ]]; then
   echo "Usage: $0 <feature-name>"

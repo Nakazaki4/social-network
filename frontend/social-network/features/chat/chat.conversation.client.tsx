@@ -143,7 +143,6 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
 
 
     useEffect(() => {
-        // console.log("loading messages for chat", user.chatId)
         loadMessages();
     }, [])
 
