@@ -7,9 +7,7 @@
 }
 
 .eventCard {
-    background-color: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
     padding: 1.5rem;
     display: flex;
     gap: 1.5rem;
@@ -230,11 +228,15 @@
 
 .noEvents {
     text-align: center;
-    padding: 48px 16px;
-    color: #999;
+    padding: 3rem 2rem;
+    color: #6b7280;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 
 .noEvents p {
-    font-size: 16px;
+    font-size: 0.95rem;
     margin: 0;
 }
