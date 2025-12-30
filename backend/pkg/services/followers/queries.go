@@ -37,7 +37,7 @@ const (
 	`
 	FOLLOW_BACK = `
 		SELECT EXISTS (
-			SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ?
+			SELECT 1 FROM follows WHERE follower_id = ? AND followed_id = ? AND status = 'accepted'
 		);
 	`
 	FOLLOW_REQUEST_QUERY = `

@@ -227,10 +227,11 @@ func createChatId(followerId, followedId int64) (int64, error) {
 	}
 	if !public {
 		follower, err := followBack(followerId, followedId)
+		followed, err := followBack(followedId, followerId)
 		if err != nil {
 			return chatId, err
 		}
-		if follower {
+		if follower && followed {
 			chatId, err = createConversation(followerId, followedId)
 			return chatId, err
 		}
