@@ -82,7 +82,7 @@ func SearchGroups(q string, userId int64, offset int64) ([]any, error) {
 	} else {
 		searchTerm := "%" + q + "%"
 		query = QUERY_GET_SEARCH_GROUP
-		args = []interface{}{searchTerm, searchTerm, userId, offset}
+		args = []interface{}{searchTerm, offset}
 	}
 
 	rows, err := config.DB.Query(query, args...)

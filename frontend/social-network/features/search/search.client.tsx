@@ -66,8 +66,6 @@ export function Search() {
   const lastCallRef = useRef(0)
 
   useEffect(() => {
-    console.log(userPage, groupPage, postPage)
-
     setUserPage(
       Math.max(
         1,
@@ -175,25 +173,22 @@ export function Search() {
   }
 
   useEffect(() => {
-    console.log(userPage, groupPage, postPage)
-    if (!debouncedQuery) {
-      const loadAllData = async () => {
-        try {
-          const [usersRes, groupsRes, postsRes] = await Promise.all([
-            http.get<types.User[]>(`/api/v1/search?q=&type=users&page=${1}`),
-            http.get<Group[]>(`/api/v1/search?q=&type=groups&page=${1}`),
-            http.get<Post[]>(`/api/v1/search?q=&type=posts&page=${1}`)
-          ])
-          setAllUsers(removeDuplicates(usersRes))
-          setAllGroups(removeDuplicates(groupsRes))
-          setAllPosts(removeDuplicates(postsRes))
-        } catch (error) {
-          console.error('Failed to load initial data:', error)
-        }
-        loadAllData()
+    console.log('Searching for:', debouncedQuery)
+    const loadAllData = async () => {
+      try {
+        const [usersRes, groupsRes, postsRes] = await Promise.all([
+          http.get<types.User[]>(`/api/v1/search?q=${debouncedQuery}&type=users&page=${1}`),
+          http.get<Group[]>(`/api/v1/search?q=${debouncedQuery}&type=groups&page=${1}`),
+          http.get<Post[]>(`/api/v1/search?q=${debouncedQuery}&type=posts&page=${1}`)
+        ])
+        if (activeTab === 'users') setAllUsers((usersRes))
+        if (activeTab === 'groups') setAllGroups((groupsRes))
+        if (activeTab === 'posts') setAllPosts((postsRes))
+      } catch (error) {
+        console.error('Failed to load initial data:', error)
       }
-      return
     }
+    loadAllData()
 
   }, [debouncedQuery])
 
@@ -278,8 +273,6 @@ export function Search() {
         )}
         {activeTab === 'groups' && (
           <div className={styles.resultsGrid}>
-
-            {/* export default function ({ groups, isMyGroups, onJoinGroup }: GroupCardClientProps) { */}
             <GroupCardClient
               groups={allGroups}
               onJoinGroup={handleJoinGroup}
