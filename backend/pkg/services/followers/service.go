@@ -12,6 +12,7 @@ func followNotification(followerId, followedId int64, status string, notifStatus
 
 	notification.NotificationId = utils.GenerateID()
 	notification.UserId = followedId
+	notification.ActorId = followerId
 	notification.Type = "follow_request"
 	notification.ReferenceType = "user"
 	notification.ReferenceId = followerId

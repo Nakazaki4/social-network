@@ -6,27 +6,27 @@ import AvatarHolder from '@/components/ui/avatar_holder/avatarholder.client'
 import { http } from '@/libs/apiFetch'
 import { timeAgo } from '@/libs/helpers'
 import { useRouter } from 'next/navigation'
-import { getMiniProfileServer } from '@/features/mini_profile'
-import { MiniProfile } from '@/libs/globalTypes'
 
 export function FollowNotification({ notification, onMarkAsRead }: NotificationProps) {
   const [requestHandled, setRequestHandled] = useState(false)
   const [isRead, setIsRead] = useState(notification.isRead == 1)
   const router = useRouter()
-  const [profile, setProfile] = useState<MiniProfile>(null)
 
-  // Sync local isRead state with prop changes (e.g., when markAllAsRead is called)
   useEffect(() => {
     setIsRead(notification.isRead == 1)
   }, [notification.isRead])
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      const profile = await getMiniProfileServer(notification.actorId)
-      setProfile(profile)
-      setRequestHandled(profile?.status == 'accepted' || profile?.status == 'declined')
+    const checkRequestStatus = async () => {
+      try {
+        const requests = await http.get<any[]>('/api/v1/follow-requests')
+        const requestExists = requests?.some((req: any) => req.userId === notification.actorId)
+        setRequestHandled(!requestExists)
+      } catch (error) {
+        console.error('Failed to check request status:', error)
+      }
     }
-    fetchProfile()
+    checkRequestStatus()
   }, [notification.actorId])
 
   const handleClick = () => {
@@ -81,11 +81,11 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
         <div className={styles.actionButtons}>
           <button className={styles.acceptButton}
             onClick={acceptInvitation}
-            disabled={profile?.status === 'accepted' || requestHandled}
+            disabled={requestHandled}
           >✓ Accept</button>
           <button className={styles.declineButton}
             onClick={declineInvitation}
-            disabled={profile?.status === 'accepted' || requestHandled}
+            disabled={requestHandled}
           >× Decline</button>
         </div>
       </div>

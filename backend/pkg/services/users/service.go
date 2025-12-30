@@ -29,7 +29,7 @@ func GetUserProfile(w http.ResponseWriter, profileUserId, viewerUserId int64, co
 	// Get follow status (pending/accepted/declined or null)
 	var followStatus *string
 	if viewerUserId > 0 && viewerUserId != profileUserId {
-		followStatus, err = SelectFollowStatus(profileUserId, viewerUserId)
+		followStatus, err = SelectFollowStatus(viewerUserId, profileUserId)
 		if err != nil {
 			utils.BackendErrorTarget(err, context)
 			utils.InternalServerError(w)
