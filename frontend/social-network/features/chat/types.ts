@@ -1,4 +1,9 @@
 
+export interface Typer {
+    firstName: string
+    lastName: string
+    nickname: string | null
+}
 
 export interface User {
     chatId: number

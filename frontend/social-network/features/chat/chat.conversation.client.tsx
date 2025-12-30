@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef, FormEvent, useLayoutEffect } from "react";
 import styles from "./styles/chat.conversation.module.css";
 import { chatService } from "@/features/chat/services/chat";
-import { ChatMessage, User } from "./types";
+import { ChatMessage, User, Typer } from "./types";
 import { formatMessageDate } from "@/libs/helpers";
 import { SeenStatus } from "@/components/ui/chats/seen"
 import { useDebounceCbf } from "@/libs/debounce";
@@ -31,6 +31,7 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
     const [input, setInput] = useState("");
     const [userData, setUserData] = useState(null)
     const [isTyping, setIsTyping] = useState(false)
+    const [typer, setTyper] = useState<Typer>(null);
     const [emojiOpen, setEmojiOpen] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -87,6 +88,11 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
                     break;
                 case 'chat_typing':
                     setIsTyping(true)
+                    setTyper({
+                        firstName: data.payload.typingIndicator.firstName,
+                        lastName: data.payload.typingIndicator.lastName,
+                        nickname: data.payload.typingIndicator.nickName,
+                    })
                     break;
                 case 'chat_afk':
                     setIsTyping(false)
@@ -352,9 +358,11 @@ export default function ChatConversation({ chatId, user, onClose }: ChatConversa
                     );
                 })}
             </div>
-            <div className={styles.typingContainer}>
-                <TypingIndicator isTyping={isTyping} user={user} />
-            </div>
+            {typer?.firstName === user.firstName && typer.lastName === user.lastName &&
+                <div className={styles.typingContainer}>
+                    <TypingIndicator isTyping={isTyping} user={user} />
+                </div>
+            }
             {emojiOpen && (
                 <div ref={emojiRef} className={styles.emojiPalette}>
                     {emojis.map(e => (
