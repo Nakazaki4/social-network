@@ -8,7 +8,7 @@ import (
 
 func GetPersonalFeed(userId int64, page, limit int) ([]FeedPostResponseJson, error) {
 	offset := (page - 1) * limit
-	rows, err := config.DB.Query(SELECT_PERSONAL_FEED, userId, userId, userId, limit, offset)
+	rows, err := config.DB.Query(SELECT_PERSONAL_FEED, userId, userId, userId, userId, limit, offset)
 	if err != nil {
 		utils.SQLiteErrorTarget(err, SELECT_PERSONAL_FEED)
 		return nil, err

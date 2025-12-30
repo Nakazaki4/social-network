@@ -21,10 +21,10 @@ const (
 			   SELECT 1 FROM follows 
 			   WHERE follower_id = ? AND followed_id = p.author_id AND status = 'accepted'
 		   ))
-		   OR (p.privacy = 'private' AND EXISTS (
+		   OR (p.privacy = 'restricted' AND EXISTS (
 			   SELECT 1 FROM post_allowed_viewers 
 			   WHERE post_id = p.id AND user_id = ?
-		   ))
+		   )  OR p.author_id = ? )
 		   OR (p.group_id IS NOT NULL AND EXISTS (
 			   SELECT 1 FROM group_members 
 			   WHERE group_id = p.group_id AND user_id = ? AND status = 'accepted'
