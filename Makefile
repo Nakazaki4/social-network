@@ -96,12 +96,14 @@ confirm:
 		exit 1; \
 	fi
 ssl:
-	@echo "$(GREEN)Generating SSL certificates...$(RESET)"
-	@mkdir -p $(SSL_PATH)
-	@	: >> $(SSL_CERT_PATH)
-	@	: >> $(SSL_KEY_PATH)
-	@chmod +x generate-ssl-certs.sh
-	@./generate-ssl-certs.sh
+	@if [ -f "$(SSL_CERT_PATH)" ] && [ -f "$(SSL_KEY_PATH)" ]; then \
+		echo "$(GREEN)SSL certificates already exist. Skipping generation.$(RESET)"; \
+	else \
+		echo "$(YELLOW)SSL certificates not found. Generating...$(RESET)"; \
+		mkdir -p $(SSL_PATH); \
+		chmod +x generate-ssl-certs.sh; \
+		./generate-ssl-certs.sh; \
+	fi
 #=============================================================
 
 # docker =====================================================

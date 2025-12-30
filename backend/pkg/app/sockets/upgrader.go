@@ -3,6 +3,7 @@ package socket
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 	"social/pkg/utils"
 
 	"github.com/gorilla/websocket"
@@ -18,8 +19,12 @@ var (
 
 func checkOrigin(r *http.Request) bool {
 	origin := r.Header.Get("Origin")
-	switch origin {
-	case "http://localhost:3000":
+	u, err := url.Parse(origin)
+	if err != nil {
+		return false
+	}
+	switch u.Hostname() {
+	case "localhost":
 		return true
 	default:
 		return false

@@ -61,6 +61,17 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     const { state } = useUserStats();
 
     useEffect(() => {
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsHost = window.location.hostname;
+        const wsPort = window.location.port ? `:${window.location.port}` : '';
+        const wsUrl = `${wsProtocol}//${wsHost}${wsPort}/ws`;
+
+        chatService.sendToWorker({
+            source: 'client',
+            type: 'init_ws',
+            payload: { wsUrl }
+        });
+
         const onMount = chatService.addListener((data) => {
             // console.log("received from sharedworker:", data.type, data);
             switch (data.type) {
@@ -120,7 +131,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         chatService.sendToWorker({ source: 'client', type: 'online_status', payload: null });
 
         return onMount;
-    }, []);
+    }, [state.userId]);
 
     const value = useMemo(() => ({
         openChats,

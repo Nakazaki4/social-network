@@ -46,7 +46,7 @@ services:
     restart: unless-stopped
     ports:
       - "8080:80"
-      - "443:443"
+      - "8443:443"
     volumes:
       - ./logs/nginx:/var/log/nginx
       - ./nginx/ssl:/etc/nginx/ssl:ro

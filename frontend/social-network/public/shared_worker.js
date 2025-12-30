@@ -4,14 +4,14 @@ class WebSocketManger {
     constructor() {
         this.ws = null;
         this.ports = [];
-        this.url = "ws://localhost:8080/ws"; // i think this should be an env var
+        this.url = "";
         this.reconnectDelay = 5000;
         this.reconnectTimer = null;
         this.messagesQueue = []
     }
 
     #initWebsocket() {
-        if (this.ws) return // already has websocket
+        if (this.ws || !this.url) return // already has websocket or no url
         this.ws = new WebSocket(this.url);
         console.log("==>",this.ws);
         
@@ -76,6 +76,9 @@ class WebSocketManger {
     #attachPortHandlers(port) {
         port.onmessage = (e) => {
             if (e.data.type === "init_ws") {
+                if(e.data.payload?.wsUrl) {
+                    this.url = e.data.payload.wsUrl
+                }
                 this.#initWebsocket();
                 return;
             }
