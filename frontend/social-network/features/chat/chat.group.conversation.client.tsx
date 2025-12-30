@@ -8,6 +8,7 @@ import AvatarHolder from "@/components/ui/avatar_holder/avatarholder.client";
 import { Group } from "../group_card";
 import { EmojiIcon, SendIcon } from "@/components/ui/icons";
 import { useDebounceCbf } from "@/libs/debounce";
+import { useChatProviderState } from "@/providers/chatProvider";
 
 interface GroupChatConversationProps {
     chatId: number;

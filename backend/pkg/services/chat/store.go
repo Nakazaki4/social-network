@@ -69,7 +69,6 @@ func InsertMessage(c *ChatMessage) error {
 			return err
 		}
 		if !isGroup {
-			fmt.Println("update unread count")
 			_, err = tx.Exec(
 				UPDATE_UNREAD_COUNT,
 				c.ChatId,
