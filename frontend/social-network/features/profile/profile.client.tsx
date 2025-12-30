@@ -10,41 +10,7 @@ import { useUserStats } from '@/providers/userStatsContext'
 import { useProfileStats } from "./profile.provider";
 import { useChatProviderState } from '@/providers/chatProvider'
 
-export function FollowButton({ targetUserId, initialStatus, isPrivate = false }: { targetUserId: string, initialStatus: FollowStatus, isPrivate?: boolean }) {
-    const [status, setStatus] = useState<FollowStatus>(initialStatus);
-
-    const { dispatch } = useUserStats();
-    const { incrementFollowers, decrementFollowers } = useProfileStats();
-
-    const handleFollow = async () => {
-        if (!status) {
-            const previousStatus = status
-            const nextState = isPrivate ? 'pending' : 'accepted';
-            setStatus(nextState);
-
-            followPerson(targetUserId).catch(() => {
-                setStatus(previousStatus)
-                return
-            })
-            if (!isPrivate) {
-                dispatch({ type: 'INCREMENT_FOLLOWING' });
-                incrementFollowers();
-            }
-        } else {
-            const previousStatus = status
-            setStatus(null);
-
-            unfollowPerson(targetUserId).catch(() => {
-                setStatus(previousStatus)
-                return
-            })
-            if (status === 'accepted') {
-                dispatch({ type: 'DECREMENT_FOLLOWING' });
-                decrementFollowers();
-            }
-        }
-    }
-
+export function FollowButton({ status, onClick, disabled }: { status: FollowStatus, onClick: () => void, disabled?: boolean }) {
     const getButtonText = () => {
         switch (status) {
             case 'accepted': return 'Following';
@@ -55,7 +21,7 @@ export function FollowButton({ targetUserId, initialStatus, isPrivate = false }:
     };
 
     return (
-        <button className={styles.followButton} onClick={handleFollow} >
+        <button className={styles.followButton} onClick={onClick} disabled={disabled}>
             <FollowIcon />
             <span>{getButtonText()}</span>
         </button>
@@ -74,23 +40,75 @@ export function MessageButton({ onMessage }: { onMessage: () => void }) {
 export function ProfileTopActions({ userId, profile }: { userId: string, profile: ProfileAPIResponse }) {
     const { user } = useAuth()
     const [mounted, setMounted] = useState(false)
+    const [status, setStatus] = useState<FollowStatus>(profile.status || null)
+    const [chatId, setChatId] = useState<number | null>(profile.chatId ?? null)
+    const [busy, setBusy] = useState(false)
 
-    const {
-        handleOpenChat,
-    } = useChatProviderState()
+    const { dispatch } = useUserStats()
+    const { incrementFollowers, decrementFollowers } = useProfileStats()
+    const { handleOpenChat } = useChatProviderState()
 
     useEffect(() => setMounted(true), [])
 
-    if (!mounted || !user) {
-        return <div className={styles.topPart}></div>
+    async function doFollow() {
+        if (busy) return
+        setBusy(true)
+        try {
+            const res = await followPerson(userId)
+            if (res) {
+                const newStatus = (res?.status as FollowStatus) ?? null
+                const newChatId = res?.chatId ?? null
+
+                setStatus(newStatus)
+                setChatId(newChatId)
+                if (newStatus === 'accepted') {
+                    dispatch({ type: 'INCREMENT_FOLLOWING' })
+                    incrementFollowers()
+                }
+            }
+        } catch (err) {
+            console.error('follow error', err)
+        } finally {
+            setBusy(false)
+        }
     }
-    const isOwnProfile = user.userId == userId
+
+    async function doUnfollow() {
+        if (busy) return
+        setBusy(true)
+        try {
+            const res = await unfollowPerson(userId)
+            if (res) {
+                const newStatus = (res?.status as FollowStatus) ?? null
+                const newChatId = res?.chatId ?? null
+
+                setStatus(newStatus)
+                setChatId(newChatId)
+                if (status === 'accepted') {
+                    dispatch({ type: 'DECREMENT_FOLLOWING' })
+                    decrementFollowers()
+                }
+            }
+        } catch (err) {
+            console.error('unfollow error', err)
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const handleFollowClick = () => {
+        if (status === 'accepted' || status === 'pending') {
+            doUnfollow()
+        } else {
+            doFollow()
+        }
+    }
 
     const handleMessageClick = () => {
-        if (profile.chatId) {
+        if (chatId) {
             const user = {
                 userId: profile.userId,
-                chatId: profile.chatId,
+                chatId: chatId,
                 nickname: profile.nickname || null,
                 firstName: profile.firstName || '',
                 lastName: profile.lastName || '',
@@ -102,20 +120,26 @@ export function ProfileTopActions({ userId, profile }: { userId: string, profile
                 role: 'member',
                 unreadCount: 0
             }
-            handleOpenChat(profile.chatId, user)
+            handleOpenChat(chatId, user)
         }
     }
+
+    if (!mounted || !user) {
+        return <div className={styles.topPart}></div>
+    }
+
+    const isOwnProfile = user.userId == userId
 
     return (
         <div className={styles.topPart}>
             {!isOwnProfile && (
                 <>
                     <FollowButton
-                        targetUserId={userId}
-                        initialStatus={profile.status || null}
-                        isPrivate={profile.privacy === 'private'}
+                        status={status}
+                        onClick={handleFollowClick}
+                        disabled={busy}
                     />
-                    <MessageButton onMessage={handleMessageClick} />
+                    {chatId && <MessageButton onMessage={handleMessageClick} />}
                 </>
             )}
         </div>
