@@ -91,11 +91,11 @@ export function Search() {
           : Math.floor(allPosts.length / 10) + 1
       )
     )
-
+    if (searchQuery.trim() != '') return
     const handleScroll = () => {
       const now = Date.now()
       let firstCall = true
-      if (now - lastCallRef.current < 300 && !firstCall) return
+      if (now - lastCallRef.current < 300 && !firstCall ) return
       firstCall = false
       lastCallRef.current = now
       const scrollTop = window.scrollY
@@ -118,7 +118,7 @@ export function Search() {
 
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [activeTab, hasNoMoreUsers, hasNoMoreGroups, hasNoMorePosts])
+  }, [activeTab, hasNoMoreUsers, hasNoMoreGroups, hasNoMorePosts , searchQuery])
 
 
   useEffect(() => {
@@ -178,9 +178,9 @@ export function Search() {
           http.get<Group[]>(`/api/v1/search?q=${debouncedQuery}&type=groups&page=${1}`),
           http.get<Post[]>(`/api/v1/search?q=${debouncedQuery}&type=posts&page=${1}`)
         ])
-        if (activeTab === 'users') setAllUsers(usersRes ?? [])
-        if (activeTab === 'groups') setAllGroups(groupsRes ?? [])
-        if (activeTab === 'posts') setAllPosts(postsRes ?? [])
+        if (activeTab === 'users') setAllUsers(removeDuplicates(usersRes ?? []))
+        if (activeTab === 'groups') setAllGroups(removeDuplicates(groupsRes ?? []))
+        if (activeTab === 'posts') setAllPosts(removeDuplicates(postsRes ?? []))
       } catch {
       }
     }
