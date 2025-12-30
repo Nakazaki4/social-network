@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"os"
 	"time"
 
 	"social/pkg/config"
@@ -80,23 +81,31 @@ func tryRememberMe(w http.ResponseWriter, r *http.Request) (int64, error) {
 }
 
 func setSessionCookie(w http.ResponseWriter, s *auth.SessionResponseJson) {
+	sameSitePolicy := http.SameSiteStrictMode
+	if os.Getenv("DEV_MODE") == "true" {
+		sameSitePolicy = http.SameSiteLaxMode
+	}
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_token",
 		Value:    s.SessionToken,
 		Expires:  time.Now().Add(24 * time.Hour),
 		HttpOnly: true,
-		SameSite: http.SameSiteStrictMode,
+		SameSite: sameSitePolicy,
 		Path:     "/",
 	})
 }
 
 func setRememberMeCookie(w http.ResponseWriter, rememberMe *auth.RememberMeSqlRow) {
+	sameSitePolicy := http.SameSiteStrictMode
+	if os.Getenv("DEV_MODE") == "true" {
+		sameSitePolicy = http.SameSiteLaxMode
+	}
 	http.SetCookie(w, &http.Cookie{
 		Name:     "remember_me_token",
 		Value:    rememberMe.Selector + ":" + rememberMe.Token,
 		Expires:  time.Now().Add(90 * 24 * time.Hour),
 		HttpOnly: true,
-		SameSite: http.SameSiteStrictMode,
+		SameSite: sameSitePolicy,
 		Path:     "/",
 	})
 }

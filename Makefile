@@ -41,7 +41,7 @@ stop-dev: stop-backend stop-frontend
 start-backend: setup
 	@echo "$(GREEN)Starting backend (Port 8080).$(RESET)"
 	@echo "$(MAGENTA)Logs redirected to$(RESET) $(BACKEND_LOGS_PATH)..."
-	@(cd "./backend/" && nohup go run ./cmd/main.go < /dev/null >> $(BACKEND_LOGS_PATH) 2>&1 &)
+	@(cd "./backend/" && nohup env DEV_MODE=true go run ./cmd/main.go < /dev/null >> $(BACKEND_LOGS_PATH) 2>&1 &)
 start-frontend: setup next-setup
 	@echo "$(GREEN)Starting frontend (Port 3000).$(RESET)"
 	@echo "$(MAGENTA)Logs redirected to$(RESET) $(FRONTEND_LOGS_PATH)..."

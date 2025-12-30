@@ -61,10 +61,17 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     const { state } = useUserStats();
 
     useEffect(() => {
-        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsHost = window.location.hostname;
-        const wsPort = window.location.port ? `:${window.location.port}` : '';
-        const wsUrl = `${wsProtocol}//${wsHost}${wsPort}/ws`;
+        let wsUrl;
+        // Handle local development mode vs. production
+        if (process.env.NODE_ENV === 'development') {
+            wsUrl = 'ws://localhost:8080/ws';
+        } else {
+            // Handle production (Docker/Nginx) mode
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsHost = window.location.hostname;
+            const wsPort = window.location.port ? `:${window.location.port}` : '';
+            wsUrl = `${wsProtocol}//${wsHost}${wsPort}/ws`;
+        }
 
         chatService.sendToWorker({
             source: 'client',
