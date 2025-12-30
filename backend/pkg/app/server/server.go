@@ -22,7 +22,6 @@ func StartServer() {
 
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			// db.CloseDB() // todo:
 			log.Fatalf("server error: %v", err)
 		}
 	}()

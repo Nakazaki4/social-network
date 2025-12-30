@@ -12,9 +12,7 @@ class WebSocketManger {
 
     #initWebsocket() {
         if (this.ws || !this.url) return // already has websocket or no url
-        this.ws = new WebSocket(this.url);
-        console.log("==>",this.ws);
-        
+        this.ws = new WebSocket(this.url);        
         this.ws.onopen = () => {
             console.log("ws connection opened")
             this.#burstQueue();

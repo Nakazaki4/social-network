@@ -31,8 +31,6 @@ export function handleName(profile: MiniProfile | UserStatsState | null) {
 export function formatMessageDate(dateStr: string): string {
   const d = new Date(dateStr.replace(" ", "T") + "Z");
 
-  console.log(dateStr)
-
   if (isNaN(d.getTime())) {
     console.warn("Invalid date:", dateStr);
     return "";

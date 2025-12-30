@@ -57,10 +57,6 @@ func (h *Hub) AddChatUser(chatId, userId int64) {
 			c.userChats[chatId] = struct{}{}
 		}
 	}
-
-	//debug
-	// fmt.Println("Added chat user:")
-	// h.printHubState()
 }
 
 func (h *Hub) addClient(c *Client) {
@@ -208,4 +204,3 @@ func (h *Hub) UpdateChats(userId int64) {
 		})
 	}
 }
-

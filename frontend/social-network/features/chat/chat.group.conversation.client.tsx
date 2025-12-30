@@ -55,7 +55,6 @@ export default function GroupChatConversation({ chatId, group }: GroupChatConver
         chatService.sendToWorker({ source: 'client', type: 'online_status', payload: null });
         const onUnMount = chatService.addListener((data) => {
             if (!data.payload) return
-            console.log("received from sharedworker:", data.type, data);
             switch (data.type) {
                 case 'chat_message':
                     if (chatId !== data.payload.chatMessage.chatId) return

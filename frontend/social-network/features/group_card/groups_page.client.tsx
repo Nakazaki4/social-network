@@ -40,7 +40,6 @@ export default function GroupsPageClient({
   async function handleSubmit(payload: CreateGroupPayload) {
     try {
       await GroupService.createGroup(payload);
-      // console.log("Group created:", newGroup);
       
       // Refresh both lists
       setIsRefreshing(true);
@@ -153,7 +152,6 @@ export default function GroupsPageClient({
   const currentGroups = activeTab === 'my-groups' ? myGroups : discoverGroups;
   const isLoading = activeTab === 'my-groups' ? isLoadingMyGroups : isLoadingDiscover;
   const hasMore = activeTab === 'my-groups' ? hasMoreMyGroups : hasMoreDiscover;
-  //  console.log("currentGroups currentGroups currentGroups ", currentGroups)
 
   return (
     <div className={styles.groups_container}>

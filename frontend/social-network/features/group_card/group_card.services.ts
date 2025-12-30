@@ -31,8 +31,6 @@ async getGroups(limit = 10, lastItemId?: number): Promise<Group[]> {
       })
     );
 
-   console.log('groups with events response: ', response);
-
     return groupsWithEvent; 
   } catch (error) {
     console.error("Failed to fetch groups:", error);
@@ -54,7 +52,6 @@ async getMyGroups(limit = 10, offset?: number): Promise<Group[]> {
         return { ...grp, events };
       })
     );
-    //console.log("groupsWithEvent",groupsWithEvent)
     return groupsWithEvent; 
   } catch (error) {
     console.error("Failed to fetch groups:", error);
@@ -77,7 +74,6 @@ async getOthersGroups(limit = 10, offset?: number): Promise<Group[]> {
         return { ...grp};
       })
     );
-      // console.log("groupsWithEvent",groupsWithEvent)
     return groupsWithEvent; 
   } catch (error) {
     console.error("Failed to fetch groups:", error);
@@ -96,7 +92,6 @@ async getGroup(groupId: number): Promise<Group | null> {
       ...response,
       events,
     };
-    console.log("group with events:", groupWithEvents);
     return groupWithEvents;
   } catch (error) {
     console.error("Failed to fetch group:", error);

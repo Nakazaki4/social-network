@@ -27,9 +27,8 @@ func HandleSignals(server *http.Server) {
 	if err := server.Shutdown(ctx); err != nil {
 		log.Printf("server shutdown error: %v", err)
 	}
-	// db.CloseDB() // todo:
 	config.DB.Close()
 	errorLogger.CloseLogger()
-	println("shutdowning... ")
+	fmt.Println("shutdowning... ")
 	fmt.Println("Exited cleanly.")
 }
