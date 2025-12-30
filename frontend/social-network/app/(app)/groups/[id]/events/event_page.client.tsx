@@ -18,17 +18,19 @@ export default function EventPageClient({ groupIdString, children }: EventPageCl
 
     return (
         <>
-            <div className={styles.eventHeader}>
-                <h2>Group Events</h2>
-                <button 
-                    className={styles.createEventBtn}
-                    onClick={() => setShowCreateEvent(true)}
-                >
-                    Create Event
-                </button>
-            </div>
+            <div className={styles.contentWrapper}>
+                <div className={styles.eventHeader}>
+                    <h2>Group Events</h2>
+                    <button
+                        className={styles.createEventBtn}
+                        onClick={() => setShowCreateEvent(true)}
+                    >
+                        Create Event
+                    </button>
+                </div>
 
-            {children}
+                {children}
+            </div>
 
             {showCreateEvent && (
                 <div className={styles.modalOverlay} onClick={() => setShowCreateEvent(false)}>

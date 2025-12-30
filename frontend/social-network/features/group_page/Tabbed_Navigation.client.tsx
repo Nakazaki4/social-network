@@ -22,7 +22,7 @@ export default function TabbedNavigation({ id, eventCount, memberscount }: { id:
   }
 
   return (
-    <div className={styles.contentWrapper}>
+    <div className={styles.tabContainer}>
       <div role="tablist" aria-orientation="horizontal" className={styles.tabList}>
         {tabs.map((tab) => (
           <button

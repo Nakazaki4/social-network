@@ -236,14 +236,14 @@
   
   .noComments {
     text-align: center;
-    color: var(--gray-400);
-    font-style: italic;
-    padding: var(--spacing-2xl) var(--spacing-md);
-    font-size: 16px;
-    background: var(--white);
-    border-radius: var(--border-radius-lg);
+    color: #6b7280;
+    padding: 3rem 2rem;
+    font-size: 0.95rem;
+    background: white;
+    border-radius: 12px;
     margin: var(--spacing-md) 0;
-    border: 1px solid var(--gray-100);
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   }
 
   .commentForm {

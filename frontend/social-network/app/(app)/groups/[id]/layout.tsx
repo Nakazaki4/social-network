@@ -14,8 +14,10 @@ export default async function GroupLayout({ children, params }: { children: Reac
             return (
                 <div className={styles.group_card}>
                     <GroupPageServer group={group} />
-                    <TabbedNavigation id={id} eventCount={group.events.length} memberscount={group.memberCount} />
-                    {children}
+                    <div className={styles.feedContainer}>
+                        <TabbedNavigation id={id} eventCount={group.events.length} memberscount={group.memberCount} />
+                        {children}
+                    </div>
                 </div>
             );
 
