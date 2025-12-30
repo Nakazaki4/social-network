@@ -2,6 +2,7 @@ package media
 
 import (
 	"database/sql"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -49,16 +50,16 @@ func canGetMedia(userID, mediaID int64) bool {
 		var groupId *int64
 		var privacy string
 		if purpose == "post" {
-			err := config.DB.QueryRow(QUERY_GET_POST_VISIBILITY_FROM_POST_MEDIA, mediaID).Scan(&postID, &privacy, &authorID,&groupId)
+			err := config.DB.QueryRow(QUERY_GET_POST_VISIBILITY_FROM_POST_MEDIA, mediaID).Scan(&postID, &privacy, &authorID, &groupId)
 			if err != nil {
 				utils.SQLiteErrorTarget(err, QUERY_GET_POST_VISIBILITY_FROM_POST_MEDIA)
 				return false
 			}
 		}
 		if purpose == "comment" {
-			err := config.DB.QueryRow(QUERY_GET_POST_VISIBILITY_FROM_COMMENT_MEDIA, mediaID).Scan(&postID, &privacy, &authorID)
+			err := config.DB.QueryRow(QUERY_GET_POST_VISIBILITY_FROM_COMMENT_MEDIA, mediaID).Scan(&postID, &privacy, &authorID, &groupId)
 			if err != nil {
-				utils.SQLiteErrorTarget(err, QUERY_GET_POST_VISIBILITY_FROM_POST_MEDIA)
+				utils.SQLiteErrorTarget(err, QUERY_GET_POST_VISIBILITY_FROM_COMMENT_MEDIA)
 				return false
 			}
 		}
@@ -68,15 +69,17 @@ func canGetMedia(userID, mediaID int64) bool {
 		if privacy == "public" {
 			return true
 		}
-		if privacy == "group"{
+		if privacy == "group" {
+			fmt.Println("HAHWA")
+			fmt.Println(groupId, userID)
 			var check bool
-			err:=config.DB.QueryRow(QUERY_CHECK_GROUP_MEMBERSHIP,groupId,userID).Scan(&check)
-			if err!= nil{
+			err := config.DB.QueryRow(QUERY_CHECK_GROUP_MEMBERSHIP, groupId, userID).Scan(&check)
+			if err != nil {
 				utils.SQLiteErrorTarget(err, QUERY_CHECK_GROUP_MEMBERSHIP)
 				return false
 
 			}
-			if !check{
+			if !check {
 				return false
 			}
 			return true

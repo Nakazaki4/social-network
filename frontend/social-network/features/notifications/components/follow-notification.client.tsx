@@ -12,7 +12,6 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
   const [isRead, setIsRead] = useState(notification.isRead == 1)
   const router = useRouter()
 
-  // Sync local isRead state with prop changes (e.g., when markAllAsRead is called)
   useEffect(() => {
     setIsRead(notification.isRead == 1)
   }, [notification.isRead])

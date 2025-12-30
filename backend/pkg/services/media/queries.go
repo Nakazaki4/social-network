@@ -86,10 +86,10 @@ const (
 	`
 
 	QUERY_GET_POST_VISIBILITY_FROM_COMMENT_MEDIA = `
-		SELECT p.id, p.privacy, p.author_id 
-		FROM posts p 
+		SELECT p.id, p.privacy, p.author_id, p.group_id
+		FROM posts p
 		JOIN comments c ON c.post_id = p.id
-		JOIN comment_media cm ON c.id = cm.comment_id 
+		JOIN comment_media cm ON c.id = cm.comment_id
 		WHERE cm.media_id = ?
 		LIMIT 1;
 	`
