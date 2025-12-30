@@ -1,7 +1,4 @@
 .popupStyle {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
     z-index: 50;
     display: flex;
     border-radius: var(--border-radius-xl, 12px);

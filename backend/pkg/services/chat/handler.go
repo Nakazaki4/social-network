@@ -40,6 +40,7 @@ func SendMessageHandler(w http.ResponseWriter, r *http.Request) {
 				SeenState: body.SeenState,
 				CreatedAt: body.CreatedAt,
 				UpdatedAt: body.UpdatedAt,
+				IsGroupChat: body.IsGroupChat,
 			},
 		},
 	})

@@ -7,14 +7,15 @@ import (
 
 // "POST", "/api/v1/chats/{chat_id}/messages"
 type ChatMessage struct {
-	MessageId  int64    `json:"messageId"`
-	ChatId     int64    `json:"chatId"`
-	SenderId   int64    `json:"senderId"`
-	SenderData UserData `json:"senderData"`
-	Content    string   `json:"content"`
-	SeenState  string   `json:"seenState"`
-	CreatedAt  string   `json:"createdAt"`
-	UpdatedAt  string   `json:"updatedAt"`
+	MessageId   int64    `json:"messageId"`
+	ChatId      int64    `json:"chatId"`
+	SenderId    int64    `json:"senderId"`
+	SenderData  UserData `json:"senderData"`
+	Content     string   `json:"content"`
+	SeenState   string   `json:"seenState"`
+	CreatedAt   string   `json:"createdAt"`
+	UpdatedAt   string   `json:"updatedAt"`
+	IsGroupChat bool     `json:"isGroupChat"`
 }
 
 type UserData struct {
@@ -30,13 +31,14 @@ type UserData struct {
 // "PUT", "/api/v1/chats/{chat_id}/messages/{message_id}"
 
 type MarkSeen struct {
-	MessageId int64  `json:"messageId"`
-	ChatId    int64  `json:"chatId"`
-	SenderId  int64  `json:"senderId"`
-	Content   string `json:"content"`
-	SeenState string `json:"seenState"`
-	CreatedAt string `json:"createdAt"`
-	UpdatedAt string `json:"updatedAt"`
+	MessageId   int64  `json:"messageId"`
+	ChatId      int64  `json:"chatId"`
+	SenderId    int64  `json:"senderId"`
+	Content     string `json:"content"`
+	SeenState   string `json:"seenState"`
+	CreatedAt   string `json:"createdAt"`
+	UpdatedAt   string `json:"updatedAt"`
+	IsGroupChat bool   `json:"isGroupChat"`
 }
 
 // "GET", "/api/v1/chats/{chat_id}/messages"

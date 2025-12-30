@@ -29,25 +29,27 @@ type TypingIndicator struct {
 }
 
 type ChatMessage struct {
-	SenderData UserData `json:"senderData"`
-	MessageId  int64    `json:"messageId"`
-	ChatId     int64    `json:"chatId"`
-	SenderId   int64    `json:"senderId"`
-	Content    string   `json:"content"`
-	SeenState  string   `json:"seenState"`
-	CreatedAt  string   `json:"createdAt"`
-	UpdatedAt  string   `json:"updatedAt"`
+	SenderData  UserData `json:"senderData"`
+	MessageId   int64    `json:"messageId"`
+	ChatId      int64    `json:"chatId"`
+	SenderId    int64    `json:"senderId"`
+	Content     string   `json:"content"`
+	SeenState   string   `json:"seenState"`
+	CreatedAt   string   `json:"createdAt"`
+	UpdatedAt   string   `json:"updatedAt"`
+	IsGroupChat bool     `json:"isGroupChat"`
 }
 
 type MarkSeen struct {
-	SenderData UserData `json:"senderData"`
-	MessageId  int64    `json:"messageId"`
-	ChatId     int64    `json:"chatId"`
-	SenderId   int64    `json:"senderId"`
-	Content    string   `json:"content"`
-	SeenState  string   `json:"seenState"`
-	CreatedAt  string   `json:"createdAt"`
-	UpdatedAt  string   `json:"updatedAt"`
+	SenderData  UserData `json:"senderData"`
+	MessageId   int64    `json:"messageId"`
+	ChatId      int64    `json:"chatId"`
+	SenderId    int64    `json:"senderId"`
+	Content     string   `json:"content"`
+	SeenState   string   `json:"seenState"`
+	CreatedAt   string   `json:"createdAt"`
+	UpdatedAt   string   `json:"updatedAt"`
+	IGroupChat bool     `json:"isGroupChat"`
 }
 
 type Notification struct {

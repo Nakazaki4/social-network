@@ -68,6 +68,7 @@ func InsertMessage(c *ChatMessage) error {
 			utils.SQLiteErrorTarget(err, "faild to get chat kind")
 			return err
 		}
+		c.IsGroupChat = isGroup
 		if !isGroup {
 			_, err = tx.Exec(
 				UPDATE_UNREAD_COUNT,

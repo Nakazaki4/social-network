@@ -83,7 +83,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
             // console.log("received from sharedworker:", data.type, data);
             switch (data.type) {
                 case 'chat_message': {
-                    if (data.payload.chatMessage.senderId != state.userId && !openChatsRef.current.has(data.payload.chatMessage.chatId)) {
+                    if (data.payload.chatMessage.senderId != state.userId && !openChatsRef.current.has(data.payload.chatMessage.chatId) && !data.payload.chatMessage.isGroupChat) {
                         setUsers(prev =>
                             prev?.map(u =>
                                 u.userId === data.payload.chatMessage.senderId
