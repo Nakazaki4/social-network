@@ -5,7 +5,7 @@ import type { NotificationProps } from './shared-types'
 import styles from './styles.module.css'
 import AvatarHolder from '@/components/ui/avatar_holder/avatarholder.client'
 import { http } from '@/libs/apiFetch'
-import { formatMessageDate, timeAgo } from '@/libs/helpers'
+import { timeAgo } from '@/libs/helpers'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/providers/authProvider'
 
@@ -28,14 +28,15 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
           : `/api/v1/groups/${notification.referenceId}`
 
         const response = await http.get<GroupType>(url)
-        setGroup(response)
-        if (response.memberStatus == 'declined' || response.memberStatus == 'accepted') {
-          setIsRequesHandeled(true)
-        } else {
-          setIsRequesHandeled(false)
+        if (response) {
+          setGroup(response)
+          if (response.memberStatus == 'declined' || response.memberStatus == 'accepted') {
+            setIsRequesHandeled(true)
+          } else {
+            setIsRequesHandeled(false)
+          }
         }
-      } catch (error) {
-        console.error('Failed to fetch group:', error)
+      } catch {
       }
     }
 
@@ -62,14 +63,14 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
       const targetUserId = notification.type === 'group_invite' ? user?.userId : notification.actorId
 
       if (!targetUserId) {
-        console.error('Target user ID is undefined', { notification, user })
         return
       }
 
-      await http.post(`/api/v1/groups/${notification.referenceId}/members/${targetUserId}/accept`)
-      setIsRequesHandeled(true)
-    } catch (error) {
-      console.error('Failed to accept invitation:', error)
+      const res = await http.post(`/api/v1/groups/${notification.referenceId}/members/${targetUserId}/accept`)
+      if (res) {
+        setIsRequesHandeled(true)
+      }
+    } catch {
     }
   }
 
@@ -79,14 +80,14 @@ export function GroupInviteNotification({ notification, onMarkAsRead }: Notifica
       const targetUserId = notification.type === 'group_invite' ? user?.userId : notification.actorId
 
       if (!targetUserId) {
-        console.error('Target user ID is undefined', { notification, user })
         return
       }
 
-      await http.post(`/api/v1/groups/${notification.referenceId}/members/${targetUserId}/decline`)
-      setIsRequesHandeled(true)
-    } catch (error) {
-      console.error('Failed to decline invitation:', error)
+      const res = await http.post(`/api/v1/groups/${notification.referenceId}/members/${targetUserId}/decline`)
+      if (res) {
+        setIsRequesHandeled(true)
+      }
+    } catch {
     }
   }
 

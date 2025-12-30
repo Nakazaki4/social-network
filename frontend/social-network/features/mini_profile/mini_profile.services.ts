@@ -22,8 +22,7 @@ export async function getMiniProfileServer(userId: string | number): Promise<Min
       stats: profile.stats,
       joinedAt: profile.joinedAt
     }
-  } catch (err) {
-    console.error('getProfileServer error:', err)
+  } catch {
     return null
   }
 }

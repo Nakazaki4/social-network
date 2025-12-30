@@ -38,8 +38,7 @@ export function MiniProfileActions({ profile }: { profile: MiniProfile }) {
         }
       }
 
-    } catch (err) {
-      console.error('follow error', err)
+    } catch {
     } finally {
       setBusy(false)
     }
@@ -63,8 +62,7 @@ export function MiniProfileActions({ profile }: { profile: MiniProfile }) {
         }
       }
 
-    } catch (err) {
-      console.error('unfollow error', err)
+    } catch {
     } finally {
       setBusy(false)
     }

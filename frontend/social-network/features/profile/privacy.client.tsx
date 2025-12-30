@@ -27,8 +27,7 @@ export default function PrivacyToggle({ privacy }: { privacy: string }) {
                 return
             }
             setIsPublic(!isPublic)
-        } catch (error) {
-            console.error("Failed to toggle privacy", error)
+        } catch {
         }
     }
 

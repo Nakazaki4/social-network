@@ -26,12 +26,14 @@ export function EventNotification({ notification, onMarkAsRead }: NotificationPr
 
     try {
       const groupIdResponse = await http.get<{ group_id: number }>(`/api/v1/events/${notification.referenceId}/group`)
+      if (!groupIdResponse) return
 
       const eventResponse = await http.get<EventType>(`/api/v1/groups/${groupIdResponse.group_id}/events/${notification.referenceId}`)
-      setEvent(eventResponse)
-      setGroupId(groupIdResponse.group_id)
-    } catch (error) {
-      console.error('Failed to fetch event:', error)
+      if (eventResponse) {
+        setEvent(eventResponse)
+        setGroupId(groupIdResponse.group_id)
+      }
+    } catch {
     }
   }
 

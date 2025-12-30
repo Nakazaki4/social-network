@@ -7,7 +7,6 @@ import { http } from '@/libs/apiFetch'
 import { timeAgo } from '@/libs/helpers'
 import { useRouter } from 'next/navigation'
 import { getMiniProfileServer } from '@/features/mini_profile'
-import { useAuth } from '@/providers/authProvider'
 import { MiniProfile } from '@/libs/globalTypes'
 
 export function FollowNotification({ notification, onMarkAsRead }: NotificationProps) {
@@ -15,7 +14,6 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
   const [isRead, setIsRead] = useState(notification.isRead == 1)
   const router = useRouter()
   const [profile, setProfile] = useState<MiniProfile>(null)
-  const { user } = useAuth()
 
   // Sync local isRead state with prop changes (e.g., when markAllAsRead is called)
   useEffect(() => {
@@ -45,20 +43,22 @@ export function FollowNotification({ notification, onMarkAsRead }: NotificationP
   const acceptInvitation = async (e: React.MouseEvent) => {
     e.stopPropagation()
     try {
-      await http.post(`/api/v1/follow-requests/${notification.referenceId}/accept`)
-      setRequestHandled(true)
-    } catch (error) {
-      console.error('Failed to accept follow request:', error)
+      const res = await http.post(`/api/v1/follow-requests/${notification.referenceId}/accept`)
+      if (res) {
+        setRequestHandled(true)
+      }
+    } catch {
     }
   }
 
   const declineInvitation = async (e: React.MouseEvent) => {
     e.stopPropagation()
     try {
-      await http.post(`/api/v1/follow-requests/${notification.referenceId}/decline`)
-      setRequestHandled(true)
-    } catch (error) {
-      console.error('Failed to decline follow request:', error)
+      const res = await http.post(`/api/v1/follow-requests/${notification.referenceId}/decline`)
+      if (res) {
+        setRequestHandled(true)
+      }
+    } catch {
     }
   }
 

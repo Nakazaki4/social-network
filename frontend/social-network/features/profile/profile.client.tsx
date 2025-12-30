@@ -66,8 +66,7 @@ export function ProfileTopActions({ userId, profile }: { userId: string, profile
                     incrementFollowers()
                 }
             }
-        } catch (err) {
-            console.error('follow error', err)
+        } catch {
         } finally {
             setBusy(false)
         }
@@ -89,8 +88,7 @@ export function ProfileTopActions({ userId, profile }: { userId: string, profile
                     decrementFollowers()
                 }
             }
-        } catch (err) {
-            console.error('unfollow error', err)
+        } catch {
         } finally {
             setBusy(false)
         }

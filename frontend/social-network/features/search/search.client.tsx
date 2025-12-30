@@ -1,6 +1,6 @@
 'use client'
 
-import { use, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './styles.module.css'
 import MiniProfile from '../mini_profile'
 import { useDebounce } from '@/libs/debounce'
@@ -9,7 +9,6 @@ import * as types from './types'
 import type { Post } from '@/libs/globalTypes'
 import PostCard from '../posts/PostCard'
 import { useAuth } from '@/providers/authProvider'
-import { useRouter } from 'next/navigation'
 import GroupCardClient from '@/features/group_card/group_card.client'
 import { Group } from '@/features/group_card/types'
 
@@ -30,12 +29,13 @@ export function Search() {
 
   const handleJoinGroup = async (groupId: number) => {
     try {
-      await http.post(`/api/v1/groups/${groupId}/join`, {})
-      setAllGroups(prev => prev.map(group =>
-        group.groupId === groupId ? { ...group, status: 'pending' } : group
-      ))
-    } catch (error) {
-      console.error('Failed to join group:', error)
+      const res = await http.post(`/api/v1/groups/${groupId}/join`, {})
+      if (res) {
+        setAllGroups(prev => prev.map(group =>
+          group.groupId === groupId ? { ...group, status: 'pending' } : group
+        ))
+      }
+    } catch {
     }
   }
 
@@ -47,11 +47,10 @@ export function Search() {
           http.get<Group[]>(`/api/v1/search?q=&type=groups&page=${1}`),
           http.get<Post[]>(`/api/v1/search?q=&type=posts&page=${1}`)
         ])
-        setAllUsers(removeDuplicates(usersRes))
-        setAllGroups(removeDuplicates(groupsRes))
-        setAllPosts(removeDuplicates(postsRes))
-      } catch (error) {
-        console.error('Failed to load initial data:', error)
+        setAllUsers(removeDuplicates(usersRes ?? []))
+        setAllGroups(removeDuplicates(groupsRes ?? []))
+        setAllPosts(removeDuplicates(postsRes ?? []))
+      } catch {
       }
     }
     loadAllData()
@@ -129,7 +128,7 @@ export function Search() {
         switch (activeTab) {
           case 'users':
             const usersRes = await http.get<types.User[]>(`/api/v1/search?q=&type=users&page=${userPage}`);
-            if (usersRes.length === 0) {
+            if (!usersRes || usersRes.length === 0) {
               setHasNoMoreUsers(true);
               return
             }
@@ -137,7 +136,7 @@ export function Search() {
             break
           case 'groups':
             const groupsRes = await http.get<Group[]>(`/api/v1/search?q=&type=groups&page=${groupPage}`)
-            if (groupsRes.length === 0) {
+            if (!groupsRes || groupsRes.length === 0) {
               setHasNoMoreGroups(true);
               return
             }
@@ -145,15 +144,14 @@ export function Search() {
             break
           case 'posts':
             const postsRes = await http.get<Post[]>(`/api/v1/search?q=&type=posts&page=${postPage}`)
-            if (postsRes.length === 0) {
+            if (!postsRes || postsRes.length === 0) {
               setHasNoMorePosts(true);
               return
             }
             setAllPosts(prev => removeDuplicates([...prev, ...postsRes]))
             break
         }
-      } catch (error) {
-        console.error('Failed to load initial data:', error)
+      } catch {
       }
     }
     loadAllData()
@@ -173,7 +171,6 @@ export function Search() {
   }
 
   useEffect(() => {
-    console.log('Searching for:', debouncedQuery)
     const loadAllData = async () => {
       try {
         const [usersRes, groupsRes, postsRes] = await Promise.all([
@@ -181,11 +178,10 @@ export function Search() {
           http.get<Group[]>(`/api/v1/search?q=${debouncedQuery}&type=groups&page=${1}`),
           http.get<Post[]>(`/api/v1/search?q=${debouncedQuery}&type=posts&page=${1}`)
         ])
-        if (activeTab === 'users') setAllUsers((usersRes))
-        if (activeTab === 'groups') setAllGroups((groupsRes))
-        if (activeTab === 'posts') setAllPosts((postsRes))
-      } catch (error) {
-        console.error('Failed to load initial data:', error)
+        if (activeTab === 'users') setAllUsers(usersRes ?? [])
+        if (activeTab === 'groups') setAllGroups(groupsRes ?? [])
+        if (activeTab === 'posts') setAllPosts(postsRes ?? [])
+      } catch {
       }
     }
     loadAllData()
@@ -216,11 +212,6 @@ export function Search() {
     }
   }, [])
 
-  useEffect(() => {
-    console.log('allUsers', allUsers),
-      console.log('allGroups', allGroups),
-      console.log('allPosts', allPosts)
-  }, [allUsers, allGroups, allPosts])
 
 
   const filteredUsers = allUsers.filter(searchUser => {

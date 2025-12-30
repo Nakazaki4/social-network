@@ -15,8 +15,7 @@ export const notificationsService = {
       const response = await http.get<NotificationsResponse>(url)
 
       return response || { limit, notifications: [] }
-    } catch (error) {
-      console.error('Failed to fetch notifications:', error)
+    } catch {
       return { limit, notifications: [] }
     }
   },
@@ -27,28 +26,25 @@ export const notificationsService = {
         '/api/v1/notifications/unread-count'
       )
       return response?.unreadCount || 0
-    } catch (error) {
-      console.error('Failed to fetch unread count:', error)
+    } catch {
       return 0
     }
   },
 
   async markAsRead(notificationId: number): Promise<boolean> {
     try {
-      await http.post(`/api/v1/notifications/${notificationId}/mark-read`)
-      return true
-    } catch (error) {
-      console.error('Failed to mark notification as read:', error)
+      const res = await http.post(`/api/v1/notifications/${notificationId}/mark-read`)
+      return res ? true : false
+    } catch {
       return false
     }
   },
 
   async markAllAsRead(): Promise<boolean> {
     try {
-      await http.post('/api/v1/notifications/mark-all-read')
-      return true
-    } catch (error) {
-      console.error('Failed to mark all notifications as read:', error)
+      const res = await http.post('/api/v1/notifications/mark-all-read')
+      return res ? true : false
+    } catch {
       return false
     }
   },
